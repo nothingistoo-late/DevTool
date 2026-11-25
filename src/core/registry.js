@@ -6,6 +6,10 @@ import { RegexTesterTool } from '../tools/regex-tester.js';
 import { JwtDebuggerTool } from '../tools/jwt-debugger.js';
 import { GuidGeneratorTool } from '../tools/guid-generator.js';
 import { Base64Tool } from '../tools/base64-tool.js';
+import { PasswordGeneratorTool } from '../tools/password-generator.js';
+import { NumberBaseConverterTool } from '../tools/number-base-converter.js';
+import { ColorConverterTool } from '../tools/color-converter.js';
+import { QrCodeGeneratorTool } from '../tools/qr-code-generator.js';
 
 export const ToolRegistry = {
   tools: [
@@ -16,7 +20,11 @@ export const ToolRegistry = {
     RegexTesterTool,
     JwtDebuggerTool,
     GuidGeneratorTool,
-    Base64Tool
+    Base64Tool,
+    PasswordGeneratorTool,
+    NumberBaseConverterTool,
+    ColorConverterTool,
+    QrCodeGeneratorTool
   ],
 
   getAll() {

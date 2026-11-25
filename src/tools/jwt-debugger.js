@@ -1,5 +1,7 @@
 import { Icons } from '../core/icons.js';
 import { showToast, escapeHtml } from '../core/toast.js';
+import { JWT_ALGS, isSymmetric, importVerifyKey, verifyJwt, signJwt } from '../core/jwt-crypto.js';
+import { JwtKeyGenerator } from './jwt-key-generator.js';
 
 export const JwtDebuggerTool = {
   id: 'jwt-debugger',
@@ -8,8 +10,8 @@ export const JwtDebuggerTool = {
   category: 'Security & Auth',
   icon: Icons.key,
   badge: 'Popular',
-  description: 'Decode, inspect claims, calculate expiration countdown, and verify or sign JSON Web Tokens client-side.',
-  tags: ['jwt', 'token', 'auth', 'bearer', 'decode', 'verify', 'json web token', 'security', 'hmac'],
+  description: 'Decode, inspect claims & expiration, verify signatures (HS/RS/PS/ES/EdDSA) and generate JWT signing keys (secret, PEM, JWK, JWKS).',
+  tags: ['jwt', 'token', 'auth', 'bearer', 'decode', 'verify', 'json web token', 'security', 'hmac', 'rsa', 'ecdsa', 'jwk', 'jwks', 'pem', 'key generator', 'sinh key'],
 
   state: {
     token: '',
@@ -22,16 +24,45 @@ export const JwtDebuggerTool = {
 
   init(container) {
     this.container = container;
+    this.keygenMounted = false;
     this.render();
     this.bindEvents();
     this.loadSample();
   },
 
-  destroy() {},
+  destroy() {
+    clearTimeout(this.verifyTimer);
+  },
+
+  switchView(view) {
+    this.container.querySelectorAll('#jwt-tabs [data-view]').forEach(b => b.classList.toggle('tab-active', b.dataset.view === view));
+    this.container.querySelector('#jwt-view-debugger').classList.toggle('hidden', view !== 'debugger');
+    this.container.querySelector('#jwt-view-keygen').classList.toggle('hidden', view !== 'keygen');
+    if (view === 'keygen' && !this.keygenMounted) {
+      this.keygenMounted = true;
+      JwtKeyGenerator.mount(this.container.querySelector('#jwt-view-keygen'), {
+        onOpenInDebugger: (token, keyMaterial) => {
+          this.container.querySelector('#jwt-secret-input').value = keyMaterial;
+          this.container.querySelector('#jwt-encoded-input').value = token;
+          this.switchView('debugger');
+          this.decodeToken(token);
+          showToast('Đã nạp token và key vào Debugger', 'success');
+        },
+      });
+    }
+  },
 
   render() {
     this.container.innerHTML = `
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 h-full overflow-hidden">
+      <div class="flex flex-col h-full gap-3 overflow-hidden">
+      <div class="bg-base-100 border border-base-content/10 rounded-xl px-3 py-2 flex flex-wrap items-center gap-2 shrink-0 shadow-sm">
+        <div class="tabs tabs-boxed bg-base-300/60 p-0.5 gap-0.5" id="jwt-tabs">
+          <button class="tab tab-xs sm:tab-sm tab-active font-medium gap-1.5" data-view="debugger">${Icons.search} Giải mã & Kiểm tra</button>
+          <button class="tab tab-xs sm:tab-sm font-medium gap-1.5" data-view="keygen">${Icons.key} Sinh Key</button>
+        </div>
+        <span class="text-[11px] text-base-content/50 hidden md:inline ml-auto">Mọi thao tác chạy cục bộ trong trình duyệt</span>
+      </div>
+      <div id="jwt-view-debugger" class="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 min-h-0 overflow-hidden">
         
         <!-- Left Column: Encoded Token & Signature Verify -->
         <div class="lg:col-span-5 card bg-base-100 border border-base-content/10 shadow-sm flex flex-col h-full overflow-hidden">
@@ -64,13 +95,14 @@ export const JwtDebuggerTool = {
 
           <!-- Secret Key Verification Footer -->
           <div class="p-3 bg-base-200/50 border-t border-base-content/10 flex flex-col gap-2 shrink-0">
-            <div class="flex items-center justify-between">
-              <label class="text-[11px] font-semibold text-base-content/80">Khóa bí mật HMAC Secret (để xác minh chữ ký)</label>
-              <span id="jwt-verify-badge" class="badge badge-sm badge-ghost text-[10px]">Chưa kiểm tra</span>
+            <div class="flex items-center justify-between gap-2">
+              <label id="jwt-key-label" class="text-[11px] font-semibold text-base-content/80">Secret key (HMAC) để kiểm tra chữ ký</label>
+              <span id="jwt-verify-badge" class="badge badge-sm badge-ghost text-[10px] shrink-0">Chưa kiểm tra</span>
             </div>
-            <div class="flex gap-1.5">
-              <input type="text" id="jwt-secret-input" value="your-256-bit-secret" placeholder="Nhập secret key..." class="input input-bordered input-xs flex-1 font-code text-xs bg-base-100" />
-              <button class="btn btn-primary btn-xs text-xs" id="btn-verify-sig">Kiểm tra chữ ký</button>
+            <textarea id="jwt-secret-input" rows="2" placeholder="Nhập secret key..." class="textarea textarea-bordered textarea-xs w-full font-code text-xs leading-4 bg-base-100 resize-y" spellcheck="false">your-256-bit-secret</textarea>
+            <div class="flex items-center justify-between gap-2">
+              <span id="jwt-verify-error" class="text-[11px] text-error truncate"></span>
+              <button class="btn btn-primary btn-xs text-xs shrink-0" id="btn-verify-sig">Kiểm tra chữ ký</button>
             </div>
           </div>
         </div>
@@ -128,6 +160,8 @@ export const JwtDebuggerTool = {
           </div>
         </div>
       </div>
+      <div id="jwt-view-keygen" class="hidden flex-1 min-h-0 overflow-hidden"></div>
+      </div>
     `;
   },
 
@@ -153,10 +187,13 @@ export const JwtDebuggerTool = {
       this.verifySignature(tokenInput.value.trim(), secretInput.value);
     });
 
-    secretInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        this.verifySignature(tokenInput.value.trim(), secretInput.value);
-      }
+    secretInput.addEventListener('input', () => {
+      clearTimeout(this.verifyTimer);
+      this.verifyTimer = setTimeout(() => this.verifySignature(tokenInput.value.trim(), secretInput.value, false), 250);
+    });
+
+    this.container.querySelectorAll('#jwt-tabs [data-view]').forEach(btn => {
+      btn.addEventListener('click', () => this.switchView(btn.dataset.view));
     });
 
     this.container.querySelector('#btn-copy-payload').addEventListener('click', () => {
@@ -166,7 +203,7 @@ export const JwtDebuggerTool = {
     });
   },
 
-  loadSample() {
+  async loadSample() {
     // Generate a valid JWT with exp set to 1 hour from now
     const header = { alg: "HS256", typ: "JWT" };
     const nowSec = Math.floor(Date.now() / 1000);
@@ -181,11 +218,13 @@ export const JwtDebuggerTool = {
       aud: "https://api.devpulse.io"
     };
 
-    const b64Header = this.base64UrlEncode(JSON.stringify(header));
-    const b64Payload = this.base64UrlEncode(JSON.stringify(payload));
-    const dummySignature = "TJVA95OrM7E2cBab30RMHrHDcEfxjoYZgeFONFh7HgQ";
-
-    const token = `${b64Header}.${b64Payload}.${dummySignature}`;
+    // Sign the sample for real so "Kiểm tra chữ ký" passes with the default secret
+    const secret = 'your-256-bit-secret';
+    const key = await crypto.subtle.importKey(
+      'raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']
+    );
+    const token = await signJwt(header, payload, key);
+    this.container.querySelector('#jwt-secret-input').value = secret;
     const tokenInput = this.container.querySelector('#jwt-encoded-input');
     tokenInput.value = token;
     this.decodeToken(token);
@@ -317,49 +356,60 @@ export const JwtDebuggerTool = {
     }
   },
 
-  async verifySignature(tokenStr, secret, notify = true) {
+  updateKeyLabel(alg) {
+    const label = this.container.querySelector('#jwt-key-label');
+    const input = this.container.querySelector('#jwt-secret-input');
+    if (!JWT_ALGS[alg] || isSymmetric(alg)) {
+      label.textContent = `Secret key (HMAC${alg ? ' · ' + alg : ''}) để kiểm tra chữ ký`;
+      input.placeholder = 'Nhập secret key...';
+    } else {
+      label.textContent = `Public key (${alg}) — PEM hoặc JWK / JWKS`;
+      input.placeholder = '-----BEGIN PUBLIC KEY----- ...   hoặc   {"keys":[...]}';
+    }
+  },
+
+  setVerifyBadge(cls, text, error = '') {
     const badge = this.container.querySelector('#jwt-verify-badge');
-    const parts = tokenStr.replace(/^Bearer\s+/i, '').trim().split('.');
+    badge.className = `badge badge-sm ${cls} text-[10px] shrink-0`;
+    badge.textContent = text;
+    this.container.querySelector('#jwt-verify-error').textContent = error;
+  },
 
-    if (parts.length < 3 || !parts[2]) {
-      badge.className = 'badge badge-sm badge-ghost text-[10px]';
-      badge.textContent = 'Không có chữ ký (Unsigned)';
+  async verifySignature(tokenStr, keyMaterial, notify = true) {
+    const token = tokenStr.replace(/^Bearer\s+/i, '').trim();
+    const parts = token.split('.');
+    const alg = this.state.headerObj?.alg;
+    this.updateKeyLabel(alg);
+
+    if (alg === 'none' || parts.length < 3 || !parts[2]) {
+      this.setVerifyBadge('badge-ghost', 'Không có chữ ký (Unsigned)');
+      return;
+    }
+    if (!JWT_ALGS[alg]) {
+      this.setVerifyBadge('badge-warning text-white', `Chưa hỗ trợ ${alg || '?'}`);
+      return;
+    }
+    if (!String(keyMaterial || '').trim()) {
+      this.setVerifyBadge('badge-warning text-white', isSymmetric(alg) ? 'Chưa nhập Secret' : 'Chưa nhập Public key');
       return;
     }
 
-    if (!secret) {
-      badge.className = 'badge badge-sm badge-warning text-white text-[10px]';
-      badge.textContent = 'Chưa nhập Secret';
-      return;
-    }
-
+    const runId = (this.verifyRun = (this.verifyRun || 0) + 1);
     try {
-      const dataToSign = `${parts[0]}.${parts[1]}`;
-      const encoder = new TextEncoder();
-
-      const key = await crypto.subtle.importKey(
-        'raw',
-        encoder.encode(secret),
-        { name: 'HMAC', hash: 'SHA-256' },
-        false,
-        ['verify', 'sign']
-      );
-
-      const computedSigBuffer = await crypto.subtle.sign('HMAC', key, encoder.encode(dataToSign));
-      const computedSigB64 = this.bufferToBase64Url(computedSigBuffer);
-
-      if (computedSigB64 === parts[2]) {
-        badge.className = 'badge badge-sm badge-success text-white text-[10px]';
-        badge.textContent = 'Chữ ký HỢP LỆ (Signature Verified)';
-        if (notify) showToast('Chữ ký HMAC-SHA256 hoàn toàn chính xác!', 'success');
+      const key = await importVerifyKey(alg, keyMaterial, this.state.headerObj?.kid);
+      const ok = await verifyJwt(parts.join('.'), key, alg);
+      if (runId !== this.verifyRun) return;
+      if (ok) {
+        this.setVerifyBadge('badge-success text-white', 'Chữ ký HỢP LỆ (Signature Verified)');
+        if (notify) showToast(`Chữ ký ${alg} hợp lệ!`, 'success');
       } else {
-        badge.className = 'badge badge-sm badge-error text-white text-[10px]';
-        badge.textContent = 'Chữ ký KHÔNG KHỚP (Invalid)';
-        if (notify) showToast('Chữ ký không khớp với secret key đã nhập!', 'danger');
+        this.setVerifyBadge('badge-error text-white', 'Chữ ký KHÔNG KHỚP (Invalid)');
+        if (notify) showToast('Chữ ký không khớp với key đã nhập!', 'danger');
       }
     } catch (err) {
-      badge.className = 'badge badge-sm badge-error text-white text-[10px]';
-      badge.textContent = 'Lỗi tính toán HMAC';
+      if (runId !== this.verifyRun) return;
+      this.setVerifyBadge('badge-error text-white', 'Lỗi key', err.message);
+      if (notify) showToast(err.message, 'danger');
     }
   },
 
@@ -387,18 +437,24 @@ export const JwtDebuggerTool = {
   },
 
   clearDecoded() {
+    this.state.headerObj = null;
+    this.state.payloadObj = null;
     this.container.querySelector('#jwt-header-pre').textContent = '';
     this.container.querySelector('#jwt-payload-pre').textContent = '';
     this.container.querySelector('#jwt-claims-breakdown').innerHTML = '';
     this.container.querySelector('#jwt-alg-badge').textContent = '-';
     this.container.querySelector('#jwt-claims-count').textContent = '0 claims';
     this.container.querySelector('#jwt-verify-badge').textContent = 'Chưa kiểm tra';
-    this.container.querySelector('#jwt-verify-badge').className = 'badge badge-sm badge-ghost text-[10px]';
+    this.container.querySelector('#jwt-verify-badge').className = 'badge badge-sm badge-ghost text-[10px] shrink-0';
+    this.container.querySelector('#jwt-verify-error').textContent = '';
     this.container.querySelector('#jwt-status-title').textContent = 'Chưa có token';
     this.container.querySelector('#jwt-status-desc').textContent = 'Dán token JWT để xem giải mã chi tiết';
   },
 
   showInvalid(msg) {
+    this.state.headerObj = null;
+    this.state.payloadObj = null;
+    this.setVerifyBadge('badge-ghost', 'Chưa kiểm tra');
     this.container.querySelector('#jwt-status-title').textContent = 'Token Không Hợp Lệ';
     this.container.querySelector('#jwt-status-title').className = 'font-bold text-xs text-error';
     this.container.querySelector('#jwt-status-desc').textContent = msg;

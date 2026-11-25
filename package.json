@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "diff": "^9.0.0",
-    "lucide": "^1.63.0"
+    "lucide": "^1.63.0",
+    "qrcode": "^1.5.4"
   }
 }
