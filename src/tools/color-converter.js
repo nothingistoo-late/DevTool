@@ -1,4 +1,5 @@
 import { Icons } from '../core/icons.js';
+import { L } from '../core/i18n.js';
 import { showToast, escapeHtml } from '../core/toast.js';
 
 /* ---------------------------------------------------------------------------
@@ -138,14 +139,14 @@ function toHex(c, withAlpha = c.a < 1) {
 function parseNumber(tok, pctScale = 1) {
   if (tok === 'none') return 0;
   const v = parseFloat(tok);
-  if (Number.isNaN(v)) throw new Error(`Giá trị không hợp lệ: ${tok}`);
+  if (Number.isNaN(v)) throw new Error(`${L('Giá trị không hợp lệ', 'Invalid value')}: ${tok}`);
   return tok.endsWith('%') ? v * pctScale / 100 : v;
 }
 
 function parseHue(tok) {
   if (tok === 'none') return 0;
   const v = parseFloat(tok);
-  if (Number.isNaN(v)) throw new Error(`Hue không hợp lệ: ${tok}`);
+  if (Number.isNaN(v)) throw new Error(`${L('Hue không hợp lệ', 'Invalid hue')}: ${tok}`);
   if (tok.endsWith('turn')) return v * 360;
   if (tok.endsWith('grad')) return v * 0.9;
   if (tok.endsWith('rad')) return v * 180 / Math.PI;
@@ -170,7 +171,7 @@ function normalizeViaCanvas(input) {
 
 function parseColor(input, allowCanvas = true) {
   const str = String(input).trim().toLowerCase();
-  if (!str) throw new Error('Chưa nhập màu');
+  if (!str) throw new Error(L('Chưa nhập màu', 'No color entered'));
 
   const hexMatch = str.match(/^#?([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/);
   if (hexMatch) {
@@ -192,7 +193,7 @@ function parseColor(input, allowCanvas = true) {
     let alphaTok = alphaPart?.trim();
     const expect = name === 'cmyk' ? 4 : 3;
     if (args.length === expect + 1 && alphaTok === undefined) alphaTok = args.pop();
-    if (args.length !== expect) throw new Error(`${name}() cần ${expect} tham số`);
+    if (args.length !== expect) throw new Error(L(`${name}() cần ${expect} tham số`, `${name}() needs ${expect} arguments`));
     const a = parseAlpha(alphaTok);
 
     switch (name) {
@@ -239,7 +240,7 @@ function parseColor(input, allowCanvas = true) {
     const normalized = normalizeViaCanvas(str);
     if (normalized) return parseColor(normalized, false);
   }
-  throw new Error('Không nhận diện được định dạng màu');
+  throw new Error(L('Không nhận diện được định dạng màu', 'Unrecognized color format'));
 }
 
 /* --------------------------- Tool ---------------------------------------- */
@@ -254,12 +255,12 @@ const BLACK = { r: 0, g: 0, b: 0, a: 1 };
 
 export const ColorConverterTool = {
   id: 'color-converter',
-  title: 'Color Converter',
-  shortTitle: 'Color Converter',
-  category: 'Converters',
+  get title() { return L('Chuyển đổi màu', 'Color Converter'); },
+  get shortTitle() { return L('Chuyển đổi màu', 'Color Converter'); },
+  get category() { return L('Chuyển đổi', 'Converters'); },
   icon: Icons.palette,
-  badge: 'New',
-  description: 'Đổi mã màu giữa HEX, RGB, HSL, OKLCH…; tạo bảng sắc độ kiểu Tailwind và kiểm tra độ tương phản chữ/nền (WCAG).',
+  get badge() { return L('Mới', 'New'); },
+  get description() { return L('Đổi mã màu giữa HEX, RGB, HSL, OKLCH…; tạo bảng sắc độ kiểu Tailwind và kiểm tra độ tương phản chữ/nền (WCAG).', 'Convert colors between HEX, RGB, HSL, OKLCH…; build Tailwind-style shade scales and check text/background contrast (WCAG).'); },
   tags: ['color', 'colour', 'hex', 'rgb', 'hsl', 'oklch', 'oklab', 'cmyk', 'palette', 'contrast', 'wcag', 'tailwind', 'màu', 'bảng màu'],
 
   state: {
@@ -284,30 +285,30 @@ export const ColorConverterTool = {
       <div class="flex flex-col h-full gap-3 overflow-hidden">
         <div class="bg-base-100 border border-base-content/10 rounded-xl px-3 py-2 flex flex-wrap items-center gap-2 shrink-0 shadow-sm">
           <div class="tabs tabs-boxed bg-base-300/60 p-0.5 gap-0.5" id="cc-tabs">
-            ${tabBtn('convert', 'Đổi mã màu')}
-            ${tabBtn('palette', 'Bảng màu')}
-            ${tabBtn('contrast', 'Độ tương phản')}
+            ${tabBtn('convert', L('Đổi mã màu', 'Convert'))}
+            ${tabBtn('palette', L('Bảng màu', 'Palette'))}
+            ${tabBtn('contrast', L('Độ tương phản', 'Contrast'))}
           </div>
         </div>
 
         <!-- Shared color input -->
         <div class="card bg-base-100 border border-base-content/10 shadow-sm p-3 shrink-0">
           <div class="flex flex-wrap items-center gap-3">
-            <label class="relative w-11 h-11 rounded-xl overflow-hidden border border-base-content/20 cursor-pointer shrink-0" style="${CHECKER}" title="Bấm để chọn màu">
+            <label class="relative w-11 h-11 rounded-xl overflow-hidden border border-base-content/20 cursor-pointer shrink-0" style="${CHECKER}" title="${L('Bấm để chọn màu', 'Click to pick a color')}">
               <span id="cc-swatch" class="absolute inset-0"></span>
               <input type="color" id="cc-picker" class="absolute inset-0 opacity-0 cursor-pointer" />
             </label>
             <div class="flex-1 min-w-[200px]">
               <input type="text" id="cc-input" class="input input-bordered input-sm w-full font-code" spellcheck="false" autocomplete="off"
-                placeholder="Dán mã màu bất kỳ: #3b82f6, rgb(59 130 246), hsl(…), oklch(…), red…" />
-              <div id="cc-error" class="text-error text-[11px] mt-1 hidden"></div>
+                placeholder="${L('Dán mã màu bất kỳ', 'Paste any color')}: #3b82f6, rgb(59 130 246), hsl(…), oklch(…), red…" />
+              <div id="cc-error" class="text-error text-xs mt-1 hidden"></div>
             </div>
             <div class="flex items-center gap-2 w-full sm:w-auto">
-              <span class="text-xs text-base-content/60 whitespace-nowrap">Độ trong suốt</span>
+              <span class="text-xs text-base-content/75 whitespace-nowrap">${L('Độ trong suốt', 'Opacity')}</span>
               <input type="range" id="cc-alpha" min="0" max="100" value="100" class="range range-xs range-primary w-full sm:w-28" />
-              <span id="cc-alpha-label" class="font-mono text-[11px] w-9 text-right">100%</span>
+              <span id="cc-alpha-label" class="font-mono text-xs w-9 text-right">100%</span>
             </div>
-            <button class="btn btn-sm btn-ghost gap-1 shrink-0" id="cc-random" title="Màu ngẫu nhiên">${Icons.refresh} <span class="text-xs">Ngẫu nhiên</span></button>
+            <button class="btn btn-sm btn-ghost gap-1 shrink-0" id="cc-random" title="${L('Màu ngẫu nhiên', 'Random color')}">${Icons.refresh} <span class="text-xs">${L('Ngẫu nhiên', 'Random')}</span></button>
           </div>
         </div>
 
@@ -318,21 +319,21 @@ export const ColorConverterTool = {
               <div class="h-40 lg:h-full min-h-[160px] relative" style="${CHECKER}">
                 <div id="cc-preview" class="absolute inset-0 flex flex-col justify-end p-4 gap-0.5">
                   <span id="cc-preview-label" class="font-code text-lg font-bold"></span>
-                  <span id="cc-preview-hint" class="text-[11px] font-medium opacity-80"></span>
+                  <span id="cc-preview-hint" class="text-xs font-medium opacity-80"></span>
                 </div>
               </div>
             </div>
             <div class="lg:col-span-8 flex flex-col gap-3">
               <div class="card bg-base-100 border border-base-content/10 shadow-sm overflow-hidden">
                 <div class="px-3 py-2 bg-base-200/50 border-b border-base-content/10 flex items-center justify-between">
-                  <span class="font-semibold text-xs">Dùng trong CSS</span>
-                  <span class="text-[11px] text-base-content/50">Bấm vào dòng để copy</span>
+                  <span class="font-semibold text-xs">${L('Dùng trong CSS', 'For CSS')}</span>
+                  <span class="text-xs text-base-content/65">${L('Bấm vào dòng để copy', 'Click a row to copy')}</span>
                 </div>
                 <div id="cc-formats-css" class="p-1.5 flex flex-col"></div>
               </div>
               <div class="card bg-base-100 border border-base-content/10 shadow-sm overflow-hidden">
                 <div class="px-3 py-2 bg-base-200/50 border-b border-base-content/10">
-                  <span class="font-semibold text-xs">Dùng ở nơi khác</span>
+                  <span class="font-semibold text-xs">${L('Dùng ở nơi khác', 'Other platforms')}</span>
                 </div>
                 <div id="cc-formats-other" class="p-1.5 flex flex-col"></div>
               </div>
@@ -344,18 +345,18 @@ export const ColorConverterTool = {
             <div class="card bg-base-100 border border-base-content/10 shadow-sm p-4">
               <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
                 <div>
-                  <div class="font-semibold text-xs">Các sắc độ từ sáng đến tối</div>
-                  <div class="text-[11px] text-base-content/50">Đánh số 50 → 950 giống Tailwind. Thường dùng 500 làm màu chính, 50–100 làm nền nhạt, 700–900 cho chữ / hover.</div>
+                  <div class="font-semibold text-xs">${L('Các sắc độ từ sáng đến tối', 'Shades from light to dark')}</div>
+                  <div class="text-xs text-base-content/65">${L('Đánh số 50 → 950 giống Tailwind. Thường dùng 500 làm màu chính, 50–100 làm nền nhạt, 700–900 cho chữ / hover.', 'Numbered 50 → 950 like Tailwind. Typically 500 is the main color, 50–100 for light backgrounds, 700–900 for text / hover.')}</div>
                 </div>
-                <button class="btn btn-ghost btn-xs gap-1" id="cc-copy-palette">${Icons.copy} Copy dạng CSS variables</button>
+                <button class="btn btn-ghost btn-xs gap-1" id="cc-copy-palette">${Icons.copy} ${L('Copy dạng CSS variables', 'Copy as CSS variables')}</button>
               </div>
               <div id="cc-shades" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-11 gap-1.5"></div>
-              <div class="text-[11px] text-base-content/40 mt-2">Bấm vào một ô để chọn màu đó.</div>
+              <div class="text-xs text-base-content/55 mt-2">${L('Bấm vào một ô để chọn màu đó.', 'Click a swatch to select that color.')}</div>
             </div>
 
             <div class="card bg-base-100 border border-base-content/10 shadow-sm p-4">
-              <div class="font-semibold text-xs">Màu đi kèm hợp với màu này</div>
-              <div class="text-[11px] text-base-content/50 mb-3">Gợi ý phối màu dựa trên vòng màu, giữ nguyên độ sáng.</div>
+              <div class="font-semibold text-xs">${L('Màu đi kèm hợp với màu này', 'Colors that go well with this one')}</div>
+              <div class="text-xs text-base-content/65 mb-3">${L('Gợi ý phối màu dựa trên vòng màu, giữ nguyên độ sáng.', 'Color harmonies based on the color wheel, keeping the same lightness.')}</div>
               <div id="cc-harmonies" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
             </div>
           </div>
@@ -363,27 +364,27 @@ export const ColorConverterTool = {
           <!-- ===================== Contrast ===================== -->
           <div id="cc-view-contrast" class="flex flex-col gap-3 ${s.tab === 'contrast' ? '' : 'hidden'}">
             <div class="card bg-base-100 border border-base-content/10 shadow-sm p-4">
-              <div class="text-[11px] text-base-content/60 mb-3">
-                Kiểm tra chữ có đủ dễ đọc trên nền không, theo chuẩn WCAG. <b>Màu chữ</b> là màu bạn đang chọn ở trên.
+              <div class="text-xs text-base-content/75 mb-3">
+                ${L('Kiểm tra chữ có đủ dễ đọc trên nền không, theo chuẩn WCAG. <b>Màu chữ</b> là màu bạn đang chọn ở trên.', 'Check whether text is readable on a background, per WCAG. The <b>text color</b> is the color selected above.')}
               </div>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="flex flex-col gap-3">
                   <div>
-                    <label class="text-xs font-semibold">Màu nền</label>
+                    <label class="text-xs font-semibold">${L('Màu nền', 'Background')}</label>
                     <div class="flex gap-2 mt-1">
                       <label class="relative w-9 h-9 rounded-lg overflow-hidden border border-base-content/20 cursor-pointer shrink-0">
                         <span id="cc-bg-swatch" class="absolute inset-0"></span>
                         <input type="color" id="cc-bg-picker" class="absolute inset-0 opacity-0 cursor-pointer" />
                       </label>
                       <input type="text" id="cc-bg-input" class="input input-bordered input-sm w-full font-code text-xs" value="#ffffff" spellcheck="false" />
-                      <button class="btn btn-sm btn-ghost gap-1 shrink-0" id="cc-swap" title="Đổi màu chữ và màu nền cho nhau">${Icons.swap} Đảo</button>
+                      <button class="btn btn-sm btn-ghost gap-1 shrink-0" id="cc-swap" title="${L('Đổi màu chữ và màu nền cho nhau', 'Swap text and background colors')}">${Icons.swap} ${L('Đảo', 'Swap')}</button>
                     </div>
                   </div>
 
                   <div class="flex items-center gap-3">
                     <div>
-                      <div class="text-[11px] text-base-content/60">Tỉ lệ tương phản</div>
-                      <div><span id="cc-ratio" class="text-3xl font-bold font-mono">–</span><span class="text-sm text-base-content/50"> : 1</span></div>
+                      <div class="text-xs text-base-content/75">${L('Tỉ lệ tương phản', 'Contrast ratio')}</div>
+                      <div><span id="cc-ratio" class="text-3xl font-bold font-mono">–</span><span class="text-sm text-base-content/65"> : 1</span></div>
                     </div>
                     <div id="cc-verdict" class="text-xs"></div>
                   </div>
@@ -391,10 +392,10 @@ export const ColorConverterTool = {
                   <div id="cc-badges" class="flex flex-col gap-1.5 text-xs"></div>
                 </div>
                 <div id="cc-contrast-preview" class="rounded-xl border border-base-content/10 p-5 flex flex-col justify-center gap-2 min-h-[180px]">
-                  <div class="text-2xl font-bold">Tiêu đề lớn</div>
-                  <div class="text-sm">Đoạn văn bản thường cỡ 14px. Đọc thử xem có thoải mái không — The quick brown fox jumps over the lazy dog.</div>
-                  <div class="text-xs">Chữ nhỏ 12px · 0123456789</div>
-                  <div><span class="inline-block border rounded-md px-3 py-1 text-sm font-semibold" style="border-color: currentColor">Nút bấm</span></div>
+                  <div class="text-2xl font-bold">${L('Tiêu đề lớn', 'Large heading')}</div>
+                  <div class="text-sm">${L('Đoạn văn bản thường cỡ 14px. Đọc thử xem có thoải mái không', 'Regular 14px body text. Check whether it is comfortable to read')} — The quick brown fox jumps over the lazy dog.</div>
+                  <div class="text-xs">${L('Chữ nhỏ', 'Small text')} 12px · 0123456789</div>
+                  <div><span class="inline-block border rounded-md px-3 py-1 text-sm font-semibold" style="border-color: currentColor">${L('Nút bấm', 'Button')}</span></div>
                 </div>
               </div>
             </div>
@@ -447,7 +448,7 @@ export const ColorConverterTool = {
       const row = e.target.closest('[data-copy]');
       if (!row) return;
       navigator.clipboard.writeText(row.dataset.copy);
-      showToast(`Đã copy: ${row.dataset.copy}`, 'success', 1400);
+      showToast(`${L('Đã copy', 'Copied')}: ${row.dataset.copy}`, 'success', 1400);
     };
     $('#cc-formats-css').addEventListener('click', copyRow);
     $('#cc-formats-other').addEventListener('click', copyRow);
@@ -458,7 +459,7 @@ export const ColorConverterTool = {
       s.color = { ...parseColor(sw.dataset.hex), a: s.color.a };
       this.setError('');
       this.update(null);
-      showToast(`Đã chọn ${sw.dataset.hex}`, 'info', 1000);
+      showToast(`${L('Đã chọn', 'Selected')} ${sw.dataset.hex}`, 'info', 1000);
     };
     $('#cc-shades').addEventListener('click', pickSwatch);
     $('#cc-harmonies').addEventListener('click', pickSwatch);
@@ -466,7 +467,7 @@ export const ColorConverterTool = {
     $('#cc-copy-palette').addEventListener('click', () => {
       const css = this.shades().map(([step, c]) => `  --color-primary-${step}: ${toHex(c, false)};`).join('\n');
       navigator.clipboard.writeText(`:root {\n${css}\n}`);
-      showToast('Đã copy bảng màu dạng CSS variables', 'success');
+      showToast(L('Đã copy bảng màu dạng CSS variables', 'Palette copied as CSS variables'), 'success');
     });
 
     $('#cc-bg-input').addEventListener('input', e => {
@@ -514,16 +515,16 @@ export const ColorConverterTool = {
     const hex = toHex(c);
     const argb = '0x' + `${hex2(c.a * 255)}${hex2(c.r)}${hex2(c.g)}${hex2(c.b)}`.toUpperCase();
     return [
-      ['HEX', hex, 'Phổ biến nhất', 'css'],
-      ['RGB', hasA ? `rgba(${r}, ${g}, ${b}, ${aStr})` : `rgb(${r}, ${g}, ${b})`, 'Đỏ, xanh lá, xanh dương (0–255)', 'css'],
-      ['HSL', hasA ? `hsla(${num(hsl.h, 1)}, ${num(hsl.s, 1)}%, ${num(hsl.l, 1)}%, ${aStr})` : `hsl(${num(hsl.h, 1)}, ${num(hsl.s, 1)}%, ${num(hsl.l, 1)}%)`, 'Sắc độ, độ bão hòa, độ sáng — dễ chỉnh tay', 'css'],
-      ['OKLCH', `oklch(${num(lch.L * 100, 2)}% ${num(lch.C, 4)} ${num(lch.H, 2)}${alphaSuffix})`, 'CSS hiện đại, chỉnh sáng/tối đều mắt hơn HSL', 'css'],
-      ['Tailwind', `bg-[${hex}]`, 'Class màu tùy ý (đổi bg- thành text-, border-…)', 'other'],
-      ['Android / Flutter', argb, 'Color(0xAARRGGBB) — alpha đứng đầu', 'other'],
-      ['Số thực 0–1', `${num(c.r / 255, 4)}, ${num(c.g / 255, 4)}, ${num(c.b / 255, 4)}, ${num(c.a, 4)}`, 'Swift UIColor, Unity, shader (r, g, b, a)', 'other'],
-      ['CMYK', `cmyk(${num(cmyk.c, 1)}%, ${num(cmyk.m, 1)}%, ${num(cmyk.y, 1)}%, ${num(cmyk.k, 1)}%)`, 'Dùng cho in ấn (gần đúng)', 'other'],
-      ['HWB', `hwb(${num(hsl.h, 1)} ${num(hwb.w, 1)}% ${num(hwb.b, 1)}%${alphaSuffix})`, 'Sắc độ + pha trắng + pha đen', 'other'],
-      ['OKLAB', `oklab(${num(lab.L * 100, 2)}% ${num(lab.a, 4)} ${num(lab.b, 4)}${alphaSuffix})`, 'Không gian màu đồng đều theo cảm nhận', 'other'],
+      ['HEX', hex, L('Phổ biến nhất', 'Most common'), 'css'],
+      ['RGB', hasA ? `rgba(${r}, ${g}, ${b}, ${aStr})` : `rgb(${r}, ${g}, ${b})`, L('Đỏ, xanh lá, xanh dương (0–255)', 'Red, green, blue (0–255)'), 'css'],
+      ['HSL', hasA ? `hsla(${num(hsl.h, 1)}, ${num(hsl.s, 1)}%, ${num(hsl.l, 1)}%, ${aStr})` : `hsl(${num(hsl.h, 1)}, ${num(hsl.s, 1)}%, ${num(hsl.l, 1)}%)`, L('Sắc độ, độ bão hòa, độ sáng — dễ chỉnh tay', 'Hue, saturation, lightness — easy to tweak by hand'), 'css'],
+      ['OKLCH', `oklch(${num(lch.L * 100, 2)}% ${num(lch.C, 4)} ${num(lch.H, 2)}${alphaSuffix})`, L('CSS hiện đại, chỉnh sáng/tối đều mắt hơn HSL', 'Modern CSS, more perceptually even than HSL'), 'css'],
+      ['Tailwind', `bg-[${hex}]`, L('Class màu tùy ý (đổi bg- thành text-, border-…)', 'Arbitrary color class (swap bg- for text-, border-…)'), 'other'],
+      ['Android / Flutter', argb, L('Color(0xAARRGGBB) — alpha đứng đầu', 'Color(0xAARRGGBB) — alpha first'), 'other'],
+      [L('Số thực 0–1', 'Floats 0–1'), `${num(c.r / 255, 4)}, ${num(c.g / 255, 4)}, ${num(c.b / 255, 4)}, ${num(c.a, 4)}`, 'Swift UIColor, Unity, shader (r, g, b, a)', 'other'],
+      ['CMYK', `cmyk(${num(cmyk.c, 1)}%, ${num(cmyk.m, 1)}%, ${num(cmyk.y, 1)}%, ${num(cmyk.k, 1)}%)`, L('Dùng cho in ấn (gần đúng)', 'For print (approximate)'), 'other'],
+      ['HWB', `hwb(${num(hsl.h, 1)} ${num(hwb.w, 1)}% ${num(hwb.b, 1)}%${alphaSuffix})`, L('Sắc độ + pha trắng + pha đen', 'Hue + whiteness + blackness'), 'other'],
+      ['OKLAB', `oklab(${num(lab.L * 100, 2)}% ${num(lab.a, 4)} ${num(lab.b, 4)}${alphaSuffix})`, L('Không gian màu đồng đều theo cảm nhận', 'Perceptually uniform color space'), 'other'],
     ];
   },
 
@@ -537,14 +538,14 @@ export const ColorConverterTool = {
   },
 
   harmonies() {
-    const { L, C, H } = rgbToOklch(this.state.color);
-    const at = dh => ({ ...oklchToRgbMapped(L, C, (H + dh + 360) % 360), a: 1 });
+    const { L: lightness, C, H } = rgbToOklch(this.state.color);
+    const at = dh => ({ ...oklchToRgbMapped(lightness, C, (H + dh + 360) % 360), a: 1 });
     const base = { ...this.state.color, a: 1 };
     return [
-      ['Màu đối lập', 'Nằm đối diện trên vòng màu — tương phản mạnh, hợp làm nút CTA', [base, at(180)]],
-      ['Màu cạnh nhau', 'Các màu gần nhau — hài hòa, êm mắt', [at(-30), base, at(30)]],
-      ['Bộ ba', 'Ba màu cách đều nhau — sinh động, cân bằng', [base, at(120), at(240)]],
-      ['Đối lập lệch', 'Giống màu đối lập nhưng dịu hơn', [base, at(150), at(210)]],
+      [L('Màu đối lập', 'Complementary'), L('Nằm đối diện trên vòng màu — tương phản mạnh, hợp làm nút CTA', 'Opposite on the color wheel — strong contrast, great for CTA buttons'), [base, at(180)]],
+      [L('Màu cạnh nhau', 'Analogous'), L('Các màu gần nhau — hài hòa, êm mắt', 'Neighboring colors — harmonious and calm'), [at(-30), base, at(30)]],
+      [L('Bộ ba', 'Triadic'), L('Ba màu cách đều nhau — sinh động, cân bằng', 'Three evenly spaced colors — vivid and balanced'), [base, at(120), at(240)]],
+      [L('Đối lập lệch', 'Split complementary'), L('Giống màu đối lập nhưng dịu hơn', 'Like complementary, but softer'), [base, at(150), at(210)]],
     ];
   },
 
@@ -569,13 +570,13 @@ export const ColorConverterTool = {
     const txt = this.textOn(c);
     preview.style.color = c.a < 0.5 ? '#000' : toHex(txt, false);
     $('#cc-preview-label').textContent = hex.toUpperCase();
-    $('#cc-preview-hint').textContent = `Chữ ${txt === BLACK ? 'đen' : 'trắng'} sẽ dễ đọc trên màu này`;
+    $('#cc-preview-hint').textContent = (txt === BLACK ? L('Chữ đen sẽ dễ đọc trên màu này', 'Black text reads well on this color') : L('Chữ trắng sẽ dễ đọc trên màu này', 'White text reads well on this color'));
 
     const row = ([label, val, hint]) => `
       <button class="flex items-center gap-3 px-2.5 py-2 rounded-lg hover:bg-base-200 text-left transition-colors group" data-copy="${escapeHtml(val)}">
         <div class="w-32 sm:w-40 shrink-0">
           <div class="text-xs font-semibold">${label}</div>
-          <div class="text-[10px] text-base-content/50 leading-tight">${hint}</div>
+          <div class="text-[12px] text-base-content/65 leading-tight">${hint}</div>
         </div>
         <code class="flex-1 font-code text-xs break-all">${escapeHtml(val)}</code>
         <span class="opacity-30 group-hover:opacity-80 shrink-0">${Icons.copy}</span>
@@ -588,19 +589,19 @@ export const ColorConverterTool = {
       const h = toHex(sc, false);
       return `
         <button data-hex="${h}" class="rounded-lg h-16 flex flex-col items-center justify-end pb-1.5 border border-base-content/10 hover:scale-105 transition-transform" style="background:${h};color:${toHex(this.textOn(sc), false)}" title="${step}: ${h}">
-          <span class="text-[11px] font-bold">${step}</span>
-          <span class="text-[9px] font-mono opacity-80">${h}</span>
+          <span class="text-xs font-bold">${step}</span>
+          <span class="text-[11px] font-mono opacity-80">${h}</span>
         </button>`;
     }).join('');
 
     $('#cc-harmonies').innerHTML = this.harmonies().map(([name, hint, colors]) => `
       <div class="bg-base-200/50 rounded-lg p-3 border border-base-content/5">
         <div class="text-xs font-semibold">${name}</div>
-        <div class="text-[11px] text-base-content/50 mb-2">${hint}</div>
+        <div class="text-xs text-base-content/65 mb-2">${hint}</div>
         <div class="flex gap-1.5">
           ${colors.map(hc => {
             const h = toHex(hc, false);
-            return `<button data-hex="${h}" class="flex-1 h-12 rounded-md border border-base-content/10 hover:scale-105 transition-transform flex items-end justify-center pb-1" style="background:${h};color:${toHex(this.textOn(hc), false)}" title="${h}"><span class="text-[9px] font-mono opacity-80">${h}</span></button>`;
+            return `<button data-hex="${h}" class="flex-1 h-12 rounded-md border border-base-content/10 hover:scale-105 transition-transform flex items-end justify-center pb-1" style="background:${h};color:${toHex(this.textOn(hc), false)}" title="${h}"><span class="text-[11px] font-mono opacity-80">${h}</span></button>`;
           }).join('')}
         </div>
       </div>`).join('');
@@ -617,23 +618,23 @@ export const ColorConverterTool = {
     $('#cc-bg-picker').value = toHex(bg, false);
 
     let verdict;
-    if (ratio >= 7) verdict = ['badge-success', 'Rất dễ đọc'];
-    else if (ratio >= 4.5) verdict = ['badge-success', 'Đạt chuẩn'];
-    else if (ratio >= 3) verdict = ['badge-warning', 'Chỉ ổn với chữ to'];
-    else verdict = ['badge-error', 'Khó đọc'];
+    if (ratio >= 7) verdict = ['badge-success', L('Rất dễ đọc', 'Excellent')];
+    else if (ratio >= 4.5) verdict = ['badge-success', L('Đạt chuẩn', 'Good')];
+    else if (ratio >= 3) verdict = ['badge-warning', L('Chỉ ổn với chữ to', 'Large text only')];
+    else verdict = ['badge-error', L('Khó đọc', 'Poor')];
     $('#cc-verdict').innerHTML = `<span class="badge ${verdict[0]} badge-md font-semibold">${verdict[1]}</span>`;
 
     const checks = [
-      ['Chữ thường', 'mức tối thiểu (AA)', 4.5],
-      ['Chữ to ≥ 24px hoặc đậm ≥ 18.66px', 'mức tối thiểu (AA)', 3],
-      ['Chữ thường', 'mức cao (AAA)', 7],
-      ['Chữ to', 'mức cao (AAA)', 4.5],
+      [L('Chữ thường', 'Normal text'), L('mức tối thiểu (AA)', 'minimum (AA)'), 4.5],
+      [L('Chữ to ≥ 24px hoặc đậm ≥ 18.66px', 'Large text ≥ 24px or bold ≥ 18.66px'), L('mức tối thiểu (AA)', 'minimum (AA)'), 3],
+      [L('Chữ thường', 'Normal text'), L('mức cao (AAA)', 'enhanced (AAA)'), 7],
+      [L('Chữ to', 'Large text'), L('mức cao (AAA)', 'enhanced (AAA)'), 4.5],
     ];
     $('#cc-badges').innerHTML = checks.map(([what, level, min]) => {
       const pass = ratio >= min;
       return `<div class="flex items-center justify-between gap-2 rounded-lg px-3 py-1.5 ${pass ? 'bg-success/10' : 'bg-error/10'}">
-        <span>${what} <span class="text-base-content/50">— ${level}, cần ≥ ${min}</span></span>
-        <span class="font-bold ${pass ? 'text-success' : 'text-error'}">${pass ? '✓ Đạt' : '✗ Chưa đạt'}</span>
+        <span>${what} <span class="text-base-content/65">— ${level}, ${L('cần', 'needs')} ≥ ${min}</span></span>
+        <span class="font-bold ${pass ? 'text-success' : 'text-error'}">${pass ? L('✓ Đạt', '✓ Pass') : L('✗ Chưa đạt', '✗ Fail')}</span>
       </div>`;
     }).join('');
 

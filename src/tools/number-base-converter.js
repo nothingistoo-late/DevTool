@@ -1,9 +1,12 @@
 import { Icons } from '../core/icons.js';
+import { L } from '../core/i18n.js';
 import { showToast, escapeHtml } from '../core/toast.js';
 
 const DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz';
 const PREFIXES = { 2: /^0b/i, 8: /^0o/i, 16: /^0x/i };
-const BASE_NAMES = { 2: 'Nhị phân', 8: 'Bát phân', 10: 'Thập phân', 16: 'Thập lục phân' };
+const baseName = (b) => ({
+  2: L('Nhị phân', 'Binary'), 8: L('Bát phân', 'Octal'), 10: L('Thập phân', 'Decimal'), 16: L('Thập lục phân', 'Hexadecimal'),
+})[b];
 
 // Parse an integer string in any base 2..36 into a BigInt. Throws on invalid input.
 function parseBig(raw, base) {
@@ -15,12 +18,12 @@ function parseBig(raw, base) {
     str = str.slice(1);
   }
   if (PREFIXES[base]) str = str.replace(PREFIXES[base], '');
-  if (!str) throw new Error('Thiếu chữ số');
+  if (!str) throw new Error(L('Thiếu chữ số', 'Missing digits'));
   const b = BigInt(base);
   let result = 0n;
   for (const ch of str.toLowerCase()) {
     const d = DIGITS.indexOf(ch);
-    if (d < 0 || d >= base) throw new Error(`Ký tự "${ch}" không hợp lệ trong hệ ${BASE_NAMES[base] ? BASE_NAMES[base].toLowerCase() : base}`);
+    if (d < 0 || d >= base) throw new Error(L(`Ký tự "${ch}" không hợp lệ trong hệ ${baseName(base) ? baseName(base).toLowerCase() : base}`, `Character "${ch}" is not valid in ${baseName(base) ? baseName(base).toLowerCase() : 'base ' + base}`));
     result = result * b + BigInt(d);
   }
   return neg ? -result : result;
@@ -56,10 +59,10 @@ const bitLength = v => {
 };
 
 const RESULTS = [
-  { base: 10, name: 'Thập phân', en: 'Decimal', group: 3, sep: ',' },
-  { base: 16, name: 'Thập lục phân', en: 'Hex', group: 4, sep: ' ' },
-  { base: 2, name: 'Nhị phân', en: 'Binary', group: 4, sep: ' ' },
-  { base: 8, name: 'Bát phân', en: 'Octal', group: 3, sep: ' ' },
+  { base: 10, get name() { return L('Thập phân', 'Decimal'); }, en: 'Decimal', group: 3, sep: ',' },
+  { base: 16, get name() { return L('Thập lục phân', 'Hexadecimal'); }, en: 'Hex', group: 4, sep: ' ' },
+  { base: 2, get name() { return L('Nhị phân', 'Binary'); }, en: 'Binary', group: 4, sep: ' ' },
+  { base: 8, get name() { return L('Bát phân', 'Octal'); }, en: 'Octal', group: 3, sep: ' ' },
 ];
 
 const WIDTHS = [
@@ -70,22 +73,22 @@ const WIDTHS = [
 ];
 
 const OPS = {
-  and: { label: 'AND', sym: '&', desc: 'Bit kết quả = 1 khi <b>cả A và B</b> đều là 1. Hay dùng để lọc lấy một số bit (mask).' },
-  or: { label: 'OR', sym: '|', desc: 'Bit kết quả = 1 khi <b>A hoặc B</b> là 1. Hay dùng để bật thêm bit / gộp flag.' },
-  xor: { label: 'XOR', sym: '^', desc: 'Bit kết quả = 1 khi A và B <b>khác nhau</b>. Hay dùng để đảo bit hoặc so sánh.' },
-  not: { label: 'NOT', sym: '~', desc: 'Đảo tất cả bit của A (0 ↔ 1) trong độ rộng bit đang dùng. Không cần B.' },
-  shl: { label: 'Dịch trái', sym: '<<', desc: 'Dời các bit của A sang trái B vị trí — tương đương <b>A × 2^B</b>.' },
-  shr: { label: 'Dịch phải', sym: '>>', desc: 'Dời các bit của A sang phải B vị trí — tương đương <b>A ÷ 2^B</b> (bỏ phần dư).' },
+  and: { label: 'AND', sym: '&', get desc() { return L('Bit kết quả = 1 khi <b>cả A và B</b> đều là 1. Hay dùng để lọc lấy một số bit (mask).', 'Result bit = 1 when <b>both A and B</b> are 1. Commonly used to mask out bits.'); } },
+  or: { label: 'OR', sym: '|', get desc() { return L('Bit kết quả = 1 khi <b>A hoặc B</b> là 1. Hay dùng để bật thêm bit / gộp flag.', 'Result bit = 1 when <b>A or B</b> is 1. Commonly used to set bits / combine flags.'); } },
+  xor: { label: 'XOR', sym: '^', get desc() { return L('Bit kết quả = 1 khi A và B <b>khác nhau</b>. Hay dùng để đảo bit hoặc so sánh.', 'Result bit = 1 when A and B <b>differ</b>. Commonly used to toggle bits or compare.'); } },
+  not: { label: 'NOT', sym: '~', get desc() { return L('Đảo tất cả bit của A (0 ↔ 1) trong độ rộng bit đang dùng. Không cần B.', 'Flips every bit of A (0 ↔ 1) within the current bit width. B is not used.'); } },
+  shl: { get label() { return L('Dịch trái', 'Shift left'); }, sym: '<<', get desc() { return L('Dời các bit của A sang trái B vị trí — tương đương <b>A × 2^B</b>.', 'Shifts the bits of A left by B positions — same as <b>A × 2^B</b>.'); } },
+  shr: { get label() { return L('Dịch phải', 'Shift right'); }, sym: '>>', get desc() { return L('Dời các bit của A sang phải B vị trí — tương đương <b>A ÷ 2^B</b> (bỏ phần dư).', 'Shifts the bits of A right by B positions — same as <b>A ÷ 2^B</b> (remainder dropped).'); } },
 };
 
 export const NumberBaseConverterTool = {
   id: 'number-base-converter',
-  title: 'Number Base Converter',
-  shortTitle: 'Number Base',
-  category: 'Converters',
+  get title() { return L('Chuyển đổi hệ cơ số', 'Number Base Converter'); },
+  get shortTitle() { return L('Hệ cơ số', 'Number Base'); },
+  get category() { return L('Chuyển đổi', 'Converters'); },
   icon: Icons.binary,
-  badge: 'New',
-  description: 'Đổi số giữa thập phân, hex, nhị phân, bát phân và hệ bất kỳ; xem từng bit và thử các phép toán bit.',
+  get badge() { return L('Mới', 'New'); },
+  get description() { return L('Đổi số giữa thập phân, hex, nhị phân, bát phân và hệ bất kỳ; xem từng bit và thử các phép toán bit.', 'Convert numbers between decimal, hex, binary, octal and any base; inspect individual bits and try bitwise operations.'); },
   tags: ['binary', 'hex', 'octal', 'decimal', 'base', 'radix', 'bitwise', 'two\'s complement', 'bigint', 'converter', 'hệ cơ số', 'nhị phân', 'thập lục phân'],
 
   state: {
@@ -119,9 +122,9 @@ export const NumberBaseConverterTool = {
       <div class="flex flex-col h-full gap-3 overflow-hidden">
         <div class="bg-base-100 border border-base-content/10 rounded-xl px-3 py-2 flex flex-wrap items-center gap-2 shrink-0 shadow-sm">
           <div class="tabs tabs-boxed bg-base-300/60 p-0.5 gap-0.5" id="nb-tabs">
-            ${tabBtn('convert', 'Đổi hệ cơ số')}
-            ${tabBtn('bits', 'Xem từng bit')}
-            ${tabBtn('calc', 'Phép toán bit')}
+            ${tabBtn('convert', L('Đổi hệ cơ số', 'Convert'))}
+            ${tabBtn('bits', L('Xem từng bit', 'Bit view'))}
+            ${tabBtn('calc', L('Phép toán bit', 'Bitwise ops'))}
           </div>
         </div>
 
@@ -129,33 +132,33 @@ export const NumberBaseConverterTool = {
           <!-- ======================= Convert ======================= -->
           <div id="nb-view-convert" class="flex flex-col gap-3 ${s.tab === 'convert' ? '' : 'hidden'}">
             <div class="card bg-base-100 border border-base-content/10 shadow-sm p-4 flex flex-col gap-3">
-              <label class="text-xs font-semibold" for="nb-input">Nhập số cần đổi</label>
+              <label class="text-xs font-semibold" for="nb-input">${L('Nhập số cần đổi', 'Number to convert')}</label>
               <div class="flex gap-2">
-                <input type="text" id="nb-input" value="${escapeHtml(s.input)}" class="input input-bordered w-full font-code text-base" placeholder="vd: 255, 0xFF, 0b1111, -42..." spellcheck="false" autocomplete="off" />
-                <button class="btn btn-ghost btn-square text-error" id="nb-clear" title="Xóa">${Icons.trash}</button>
+                <input type="text" id="nb-input" value="${escapeHtml(s.input)}" class="input input-bordered w-full font-code text-base" placeholder="${L('vd', 'e.g.')}: 255, 0xFF, 0b1111, -42..." spellcheck="false" autocomplete="off" />
+                <button class="btn btn-ghost btn-square text-error" id="nb-clear" title="${L('Xóa', 'Clear')}">${Icons.trash}</button>
               </div>
 
               <div class="flex flex-wrap items-center gap-2">
-                <span class="text-xs text-base-content/60">Số này đang ở hệ:</span>
+                <span class="text-xs text-base-content/75">${L('Số này đang ở hệ', 'Input base')}:</span>
                 <div class="join" id="nb-input-base">
-                  ${[['auto', 'Tự nhận'], [10, 'Thập phân'], [16, 'Hex'], [2, 'Nhị phân'], [8, 'Bát phân']]
+                  ${[['auto', L('Tự nhận', 'Auto')], [10, L('Thập phân', 'Decimal')], [16, 'Hex'], [2, L('Nhị phân', 'Binary')], [8, L('Bát phân', 'Octal')]]
                     .map(([v, l]) => `<button class="join-item btn btn-xs ${String(s.inputBase) === String(v) ? 'btn-primary' : ''}" data-base="${v}">${l}</button>`).join('')}
                 </div>
               </div>
-              <div id="nb-detect" class="text-[11px] text-base-content/50"></div>
+              <div id="nb-detect" class="text-xs text-base-content/65"></div>
               <div id="nb-error" class="text-error text-xs hidden"></div>
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-              <span class="text-xs font-semibold">Kết quả</span>
+              <span class="text-xs font-semibold">${L('Kết quả', 'Results')}</span>
               <div class="flex items-center gap-4 text-xs">
                 <label class="label cursor-pointer gap-1.5 p-0">
                   <input type="checkbox" id="nb-grouped" class="checkbox checkbox-xs checkbox-primary" ${s.grouped ? 'checked' : ''} />
-                  <span>Tách nhóm cho dễ đọc</span>
+                  <span>${L('Tách nhóm cho dễ đọc', 'Group digits')}</span>
                 </label>
                 <label class="label cursor-pointer gap-1.5 p-0">
                   <input type="checkbox" id="nb-upper" class="checkbox checkbox-xs checkbox-primary" ${s.upper ? 'checked' : ''} />
-                  <span>Hex viết hoa</span>
+                  <span>${L('Hex viết hoa', 'Uppercase hex')}</span>
                 </label>
               </div>
             </div>
@@ -166,7 +169,7 @@ export const NumberBaseConverterTool = {
                   <div class="flex items-center justify-between gap-2">
                     <div>
                       <span class="font-semibold text-xs">${r.name}</span>
-                      <span class="text-[11px] text-base-content/50">· ${r.en} · hệ ${r.base}</span>
+                      <span class="text-xs text-base-content/65">· ${L(`${r.en} · hệ ${r.base}`, `base ${r.base}`)}</span>
                     </div>
                     <button class="btn btn-ghost btn-xs gap-1" data-copy-base="${r.base}">${Icons.copy} Copy</button>
                   </div>
@@ -175,10 +178,10 @@ export const NumberBaseConverterTool = {
               <div class="card bg-base-100 border border-base-content/10 shadow-sm p-3 flex flex-col gap-1.5 md:col-span-2">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
-                    <span class="font-semibold text-xs">Hệ khác</span>
+                    <span class="font-semibold text-xs">${L('Hệ khác', 'Other base')}</span>
                     <select id="nb-custom-base" class="select select-bordered select-xs text-xs">
                       ${Array.from({ length: 35 }, (_, i) => i + 2).filter(b => ![2, 8, 10, 16].includes(b))
-                        .map(b => `<option value="${b}" ${s.customBase === b ? 'selected' : ''}>Hệ ${b}${b === 36 ? ' (0-9, a-z)' : ''}</option>`).join('')}
+                        .map(b => `<option value="${b}" ${s.customBase === b ? 'selected' : ''}>${L('Hệ', 'Base')} ${b}${b === 36 ? ' (0-9, a-z)' : ''}</option>`).join('')}
                     </select>
                   </div>
                   <button class="btn btn-ghost btn-xs gap-1" data-copy-base="custom">${Icons.copy} Copy</button>
@@ -187,18 +190,18 @@ export const NumberBaseConverterTool = {
               </div>
             </div>
 
-            <div id="nb-info" class="text-xs text-base-content/60 px-1"></div>
+            <div id="nb-info" class="text-xs text-base-content/75 px-1"></div>
           </div>
 
           <!-- ======================= Bits ======================= -->
           <div id="nb-view-bits" class="flex flex-col gap-3 ${s.tab === 'bits' ? '' : 'hidden'}">
             <div class="card bg-base-100 border border-base-content/10 shadow-sm p-4 flex flex-col gap-3">
-              <div class="text-xs text-base-content/70">
-                Xem số <b id="nb-bits-value" class="font-code"></b> được lưu trong bộ nhớ thế nào với kiểu số nguyên.
-                <span class="text-base-content/50">Bấm vào một ô để đổi bit 0 ↔ 1. Ô màu tím là <b>bit dấu</b> (quyết định âm/dương với kiểu có dấu).</span>
+              <div class="text-xs text-base-content/80">
+                ${L('Xem số', 'See how')} <b id="nb-bits-value" class="font-code"></b> ${L('được lưu trong bộ nhớ thế nào với kiểu số nguyên.', 'is stored in memory as an integer type.')}
+                <span class="text-base-content/65">${L('Bấm vào một ô để đổi bit 0 ↔ 1. Ô màu tím là <b>bit dấu</b> (quyết định âm/dương với kiểu có dấu).', 'Click a cell to flip the bit 0 ↔ 1. The purple cell is the <b>sign bit</b> (decides the sign for signed types).')}</span>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <span class="text-xs text-base-content/60">Kiểu dữ liệu:</span>
+                <span class="text-xs text-base-content/75">${L('Kiểu dữ liệu', 'Data type')}:</span>
                 <div class="join" id="nb-width-group">
                   ${WIDTHS.map(([w, l, t]) => `<button class="join-item btn btn-xs ${s.width === w ? 'btn-primary' : ''}" data-width="${w}">${l} <span class="opacity-60 font-normal">(${t})</span></button>`).join('')}
                 </div>
@@ -214,25 +217,25 @@ export const NumberBaseConverterTool = {
             <div class="card bg-base-100 border border-base-content/10 shadow-sm p-4 flex flex-col gap-3">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label class="label p-0 pb-1 text-xs font-semibold">Số A</label>
-                  <input type="text" id="nb-calc-a" value="${escapeHtml(s.calcA)}" class="input input-bordered input-sm w-full font-code" placeholder="vd: 12, 0xFF, 0b1010" spellcheck="false" />
+                  <label class="label p-0 pb-1 text-xs font-semibold">${L('Số A', 'Number A')}</label>
+                  <input type="text" id="nb-calc-a" value="${escapeHtml(s.calcA)}" class="input input-bordered input-sm w-full font-code" placeholder="${L('vd', 'e.g.')}: 12, 0xFF, 0b1010" spellcheck="false" />
                 </div>
                 <div id="nb-calc-b-wrap">
-                  <label class="label p-0 pb-1 text-xs font-semibold">Số B</label>
-                  <input type="text" id="nb-calc-b" value="${escapeHtml(s.calcB)}" class="input input-bordered input-sm w-full font-code" placeholder="vd: 10, 0x0F" spellcheck="false" />
+                  <label class="label p-0 pb-1 text-xs font-semibold">${L('Số B', 'Number B')}</label>
+                  <input type="text" id="nb-calc-b" value="${escapeHtml(s.calcB)}" class="input input-bordered input-sm w-full font-code" placeholder="${L('vd', 'e.g.')}: 10, 0x0F" spellcheck="false" />
                 </div>
               </div>
               <div>
-                <label class="label p-0 pb-1 text-xs font-semibold">Phép toán</label>
+                <label class="label p-0 pb-1 text-xs font-semibold">${L('Phép toán', 'Operation')}</label>
                 <div class="flex flex-wrap gap-1.5" id="nb-op-group">
                   ${Object.entries(OPS).map(([k, o]) => `<button class="btn btn-sm ${s.calcOp === k ? 'btn-primary' : 'btn-outline border-base-content/20'}" data-op="${k}"><span class="font-mono">${o.sym}</span> ${o.label}</button>`).join('')}
                 </div>
-                <p id="nb-op-desc" class="text-[11px] text-base-content/60 mt-2"></p>
+                <p id="nb-op-desc" class="text-xs text-base-content/75 mt-2"></p>
               </div>
             </div>
 
             <div class="card bg-base-100 border border-base-content/10 shadow-sm p-4">
-              <div class="font-semibold text-xs mb-2">Tính từng bit</div>
+              <div class="font-semibold text-xs mb-2">${L('Tính từng bit', 'Bit by bit')}</div>
               <div id="nb-calc-columns" class="overflow-x-auto"></div>
               <div id="nb-calc-result" class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
             </div>
@@ -284,7 +287,7 @@ export const NumberBaseConverterTool = {
         const key = btn.dataset.copyBase;
         const text = key === 'custom' ? s.value.toString(s.customBase) : this.fmt(s.value, parseInt(key, 10), false);
         navigator.clipboard.writeText(text);
-        showToast(`Đã copy: ${text.length > 40 ? text.slice(0, 40) + '…' : text}`, 'success', 1400);
+        showToast(`${L('Đã copy', 'Copied')}: ${text.length > 40 ? text.slice(0, 40) + '…' : text}`, 'success', 1400);
       });
     });
 
@@ -346,7 +349,7 @@ export const NumberBaseConverterTool = {
     const base = s.inputBase === 'auto' ? detectBase(s.input) : s.inputBase;
 
     if (s.inputBase === 'auto' && s.input.trim()) {
-      detect.innerHTML = `Đã nhận là <b>${BASE_NAMES[base]}</b>. <span class="opacity-70">(0x… = hex, 0b… = nhị phân, 0o… = bát phân, có chữ a–f = hex, còn lại = thập phân)</span>`;
+      detect.innerHTML = L(`Đã nhận là <b>${baseName(base)}</b>. <span class="opacity-70">(0x… = hex, 0b… = nhị phân, 0o… = bát phân, có chữ a–f = hex, còn lại = thập phân)</span>`, `Detected as <b>${baseName(base)}</b>. <span class="opacity-70">(0x… = hex, 0b… = binary, 0o… = octal, letters a–f = hex, otherwise decimal)</span>`);
     } else {
       detect.textContent = '';
     }
@@ -388,7 +391,7 @@ export const NumberBaseConverterTool = {
     }
     const bits = bitLength(s.value);
     const fits = WIDTHS.find(([w]) => (s.value >= 0n ? s.value < (1n << BigInt(w)) : s.value >= -(1n << BigInt(w - 1))));
-    info.innerHTML = `Cần <b>${bits} bit</b> (${Math.ceil(bits / 8)} byte) để biểu diễn số này${fits ? ` · vừa với kiểu <b>${fits[1]}</b> (${fits[2]})` : ' · lớn hơn cả 64-bit'}.`;
+    info.innerHTML = L(`Cần <b>${bits} bit</b> (${Math.ceil(bits / 8)} byte) để biểu diễn số này${fits ? ` · vừa với kiểu <b>${fits[1]}</b> (${fits[2]})` : ' · lớn hơn cả 64-bit'}.`, `Needs <b>${bits} bits</b> (${Math.ceil(bits / 8)} bytes)${fits ? ` · fits in <b>${fits[1]}</b> (${fits[2]})` : ' · larger than 64-bit'}.`);
   },
 
   renderBits() {
@@ -413,10 +416,10 @@ export const NumberBaseConverterTool = {
         const isSign = bitIndex === W - 1;
         const cls = on
           ? (isSign ? 'bg-secondary text-secondary-content' : 'bg-primary text-primary-content')
-          : (isSign ? 'bg-secondary/15 text-base-content/50 ring-1 ring-secondary/40' : 'bg-base-300 text-base-content/40 hover:bg-base-content/20');
-        html += `<button data-bit="${bitIndex}" title="Bit số ${bitIndex}${isSign ? ' (bit dấu)' : ''} = ${2n ** BigInt(bitIndex)}" class="w-7 h-8 rounded text-xs font-semibold transition-colors ${cls}">${on ? 1 : 0}</button>`;
+          : (isSign ? 'bg-secondary/15 text-base-content/65 ring-1 ring-secondary/40' : 'bg-base-300 text-base-content/55 hover:bg-base-content/20');
+        html += `<button data-bit="${bitIndex}" title="${L('Bit số', 'Bit')} ${bitIndex}${isSign ? L(' (bit dấu)', ' (sign bit)') : ''} = ${2n ** BigInt(bitIndex)}" class="w-7 h-8 rounded text-xs font-semibold transition-colors ${cls}">${on ? 1 : 0}</button>`;
       }
-      html += `</div><span class="text-[10px] text-base-content/40 pl-0.5">bit ${W - 1 - byte * 8} → ${W - 8 - byte * 8}</span></div>`;
+      html += `</div><span class="text-[12px] text-base-content/55 pl-0.5">bit ${W - 1 - byte * 8} → ${W - 8 - byte * 8}</span></div>`;
     }
     html += '</div>';
     $('#nb-bits').innerHTML = html;
@@ -426,20 +429,20 @@ export const NumberBaseConverterTool = {
     const type = WIDTHS.find(([w]) => w === W)[2];
     const card = (title, value, hint) => `
       <div class="bg-base-200/50 rounded-lg px-3 py-2 border border-base-content/5">
-        <div class="text-[11px] text-base-content/60">${title}</div>
+        <div class="text-xs text-base-content/75">${title}</div>
         <div class="font-code text-sm break-all">${escapeHtml(value)}</div>
-        ${hint ? `<div class="text-[10px] text-base-content/40">${hint}</div>` : ''}
+        ${hint ? `<div class="text-[12px] text-base-content/55">${hint}</div>` : ''}
       </div>`;
     $('#nb-width-info').innerHTML =
-      card(`Đọc như số <b>không dấu</b> (unsigned ${type})`, unsigned.toString(10), `Phạm vi 0 … ${mod - 1n}`) +
-      card(`Đọc như số <b>có dấu</b> (signed ${type})`, signed.toString(10), `Phạm vi ${-(1n << (Wn - 1n))} … ${(1n << (Wn - 1n)) - 1n}`) +
-      card('Hex đầy đủ', '0x' + (s.upper ? hexPad.toUpperCase() : hexPad), `${W / 8} byte`) +
-      card('Nhị phân đầy đủ', groupDigits(bin, 4, ' '), '');
+      card(L(`Đọc như số <b>không dấu</b> (unsigned ${type})`, `As <b>unsigned</b> ${type}`), unsigned.toString(10), `${L('Phạm vi', 'Range')} 0 … ${mod - 1n}`) +
+      card(L(`Đọc như số <b>có dấu</b> (signed ${type})`, `As <b>signed</b> ${type}`), signed.toString(10), `${L('Phạm vi', 'Range')} ${-(1n << (Wn - 1n))} … ${(1n << (Wn - 1n)) - 1n}`) +
+      card(L('Hex đầy đủ', 'Full hex'), '0x' + (s.upper ? hexPad.toUpperCase() : hexPad), `${W / 8} byte`) +
+      card(L('Nhị phân đầy đủ', 'Full binary'), groupDigits(bin, 4, ' '), '');
 
     const overflow = s.value !== null && (v >= mod || v < -(1n << (Wn - 1n)));
     const of = $('#nb-overflow');
     of.classList.toggle('hidden', !overflow);
-    of.textContent = overflow ? `⚠ Số ${v} không vừa ${W}-bit — các bit cao hơn đã bị cắt bỏ (giống hiện tượng tràn số trong code).` : '';
+    of.textContent = overflow ? L(`⚠ Số ${v} không vừa ${W}-bit — các bit cao hơn đã bị cắt bỏ (giống hiện tượng tràn số trong code).`, `⚠ ${v} does not fit in ${W} bits — the higher bits were truncated (like integer overflow in code).`) : '';
   },
 
   calculate() {
@@ -460,12 +463,12 @@ export const NumberBaseConverterTool = {
       a = parseAuto(s.calcA);
       b = unary ? 0n : parseAuto(s.calcB);
       if (a === null || b === null) {
-        cols.innerHTML = '<span class="text-xs text-base-content/40">Nhập A và B để xem kết quả.</span>';
+        cols.innerHTML = `<span class="text-xs text-base-content/55">${L('Nhập A và B để xem kết quả.', 'Enter A and B to see the result.')}</span>`;
         out.innerHTML = '';
         return;
       }
       if ((s.calcOp === 'shl' || s.calcOp === 'shr') && (b < 0n || b > 1024n)) {
-        throw new Error('Số vị trí dịch (B) phải trong khoảng 0 … 1024');
+        throw new Error(L('Số vị trí dịch (B) phải trong khoảng 0 … 1024', 'Shift amount (B) must be between 0 … 1024'));
       }
     } catch (err) {
       cols.innerHTML = `<span class="text-xs text-error">${escapeHtml(err.message)}</span>`;
@@ -497,34 +500,34 @@ export const NumberBaseConverterTool = {
     if (!unary) rows.push(['B', op.sym, b]);
     const line = (name, sym, v, strong) => `
       <tr class="${strong ? 'font-bold text-primary' : ''}">
-        <td class="pr-3 text-base-content/50 font-sans text-xs">${name}</td>
+        <td class="pr-3 text-base-content/65 font-sans text-xs">${name}</td>
         <td class="pr-2 text-right w-6">${escapeHtml(sym)}</td>
         <td class="pr-4 tracking-wider">${toBin(v)}</td>
-        <td class="text-base-content/50 text-xs">= ${v.toString(10)}</td>
+        <td class="text-base-content/65 text-xs">= ${v.toString(10)}</td>
       </tr>`;
     cols.innerHTML = `
       <table class="font-code text-sm whitespace-nowrap">
         <tbody>
           ${unary ? line('A', '~', a) : rows.map(([n, sym, v]) => line(n, sym, v)).join('')}
           <tr><td></td><td></td><td colspan="2"><div class="border-t border-base-content/30 my-1"></div></td></tr>
-          ${line('Kết quả', '=', r, true)}
+          ${line(L('Kết quả', 'Result'), '=', r, true)}
         </tbody>
       </table>
-      <div class="text-[10px] text-base-content/40 mt-1">Hiển thị trên ${W} bit${(a < 0n || b < 0n || r < 0n) ? ' (số âm ở dạng bù 2)' : ''}.</div>`;
+      <div class="text-[12px] text-base-content/55 mt-1">${L(`Hiển thị trên ${W} bit`, `Shown with ${W} bits`)}${(a < 0n || b < 0n || r < 0n) ? L(' (số âm ở dạng bù 2)', " (negatives in two's complement)") : ''}.</div>`;
 
     const hex = (r < 0n ? '-0x' : '0x') + this.fmt(r < 0n ? -r : r, 16, false);
-    const results = [['Thập phân', r.toString(10)], ['Hex', hex], ['Nhị phân', (r < 0n ? '-' : '') + (r < 0n ? -r : r).toString(2)]];
+    const results = [[L('Thập phân', 'Decimal'), r.toString(10)], ['Hex', hex], [L('Nhị phân', 'Binary'), (r < 0n ? '-' : '') + (r < 0n ? -r : r).toString(2)]];
     out.innerHTML = results.map(([k, v]) => `
       <div class="bg-base-200/50 rounded-lg px-3 py-2 border border-base-content/5 flex items-center gap-2 min-w-0">
         <div class="min-w-0 flex-1">
-          <div class="text-[11px] text-base-content/60">${k}</div>
+          <div class="text-xs text-base-content/75">${k}</div>
           <code class="font-code text-sm break-all">${escapeHtml(v)}</code>
         </div>
         <button class="btn btn-ghost btn-xs btn-square shrink-0" data-calc-copy="${escapeHtml(v)}" title="Copy">${Icons.copy}</button>
       </div>`).join('');
     out.querySelectorAll('[data-calc-copy]').forEach(btn => btn.addEventListener('click', () => {
       navigator.clipboard.writeText(btn.dataset.calcCopy);
-      showToast('Đã sao chép!', 'success', 1200);
+      showToast(L('Đã sao chép!', 'Copied!'), 'success', 1200);
     }));
   },
 };

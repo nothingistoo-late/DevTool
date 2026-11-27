@@ -1,26 +1,29 @@
 // Shared JWT / JWS crypto helpers built on WebCrypto (crypto.subtle).
+import { L } from './i18n.js';
+
+const HMAC_DESC = () => L('1 secret dùng chung để ký và kiểm tra', 'one shared secret signs and verifies');
 
 export const JWT_ALGS = {
-  HS256: { family: 'HMAC', hash: 'SHA-256', desc: 'HMAC + SHA-256 · 1 secret dùng chung để ký và kiểm tra' },
-  HS384: { family: 'HMAC', hash: 'SHA-384', desc: 'HMAC + SHA-384 · 1 secret dùng chung để ký và kiểm tra' },
-  HS512: { family: 'HMAC', hash: 'SHA-512', desc: 'HMAC + SHA-512 · 1 secret dùng chung để ký và kiểm tra' },
-  RS256: { family: 'RSA', hash: 'SHA-256', desc: 'RSA PKCS#1 v1.5 + SHA-256 · phổ biến nhất cho OAuth / OIDC' },
+  HS256: { family: 'HMAC', hash: 'SHA-256', get desc() { return `HMAC + SHA-256 · ${HMAC_DESC()}`; } },
+  HS384: { family: 'HMAC', hash: 'SHA-384', get desc() { return `HMAC + SHA-384 · ${HMAC_DESC()}`; } },
+  HS512: { family: 'HMAC', hash: 'SHA-512', get desc() { return `HMAC + SHA-512 · ${HMAC_DESC()}`; } },
+  RS256: { family: 'RSA', hash: 'SHA-256', get desc() { return `RSA PKCS#1 v1.5 + SHA-256 · ${L('phổ biến nhất cho OAuth / OIDC', 'most common for OAuth / OIDC')}`; } },
   RS384: { family: 'RSA', hash: 'SHA-384', desc: 'RSA PKCS#1 v1.5 + SHA-384' },
   RS512: { family: 'RSA', hash: 'SHA-512', desc: 'RSA PKCS#1 v1.5 + SHA-512' },
-  PS256: { family: 'RSA-PSS', hash: 'SHA-256', desc: 'RSA-PSS + SHA-256 · RSA hiện đại hơn RS256' },
+  PS256: { family: 'RSA-PSS', hash: 'SHA-256', get desc() { return `RSA-PSS + SHA-256 · ${L('RSA hiện đại hơn RS256', 'a more modern RSA than RS256')}`; } },
   PS384: { family: 'RSA-PSS', hash: 'SHA-384', desc: 'RSA-PSS + SHA-384' },
   PS512: { family: 'RSA-PSS', hash: 'SHA-512', desc: 'RSA-PSS + SHA-512' },
-  ES256: { family: 'EC', hash: 'SHA-256', curve: 'P-256', desc: 'ECDSA P-256 · key ngắn, chữ ký nhỏ, nhanh' },
+  ES256: { family: 'EC', hash: 'SHA-256', curve: 'P-256', get desc() { return `ECDSA P-256 · ${L('key ngắn, chữ ký nhỏ, nhanh', 'short keys, small signatures, fast')}`; } },
   ES384: { family: 'EC', hash: 'SHA-384', curve: 'P-384', desc: 'ECDSA P-384' },
   ES512: { family: 'EC', hash: 'SHA-512', curve: 'P-521', desc: 'ECDSA P-521' },
-  EdDSA: { family: 'OKP', curve: 'Ed25519', desc: 'Ed25519 · nhanh và an toàn, cần trình duyệt mới' },
+  EdDSA: { family: 'OKP', curve: 'Ed25519', get desc() { return `Ed25519 · ${L('nhanh và an toàn, cần trình duyệt mới', 'fast and secure, needs a modern browser')}`; } },
 };
 
 const HASH_LEN = { 'SHA-256': 32, 'SHA-384': 48, 'SHA-512': 64 };
 
 export function algInfo(alg) {
   const info = JWT_ALGS[alg];
-  if (!info) throw new Error(`Chưa hỗ trợ thuật toán "${alg}"`);
+  if (!info) throw new Error(L(`Chưa hỗ trợ thuật toán "${alg}"`, `Unsupported algorithm "${alg}"`));
   return info;
 }
 
@@ -34,7 +37,7 @@ function keyParams(alg) {
     case 'RSA-PSS': return { name: 'RSA-PSS', hash };
     case 'EC': return { name: 'ECDSA', namedCurve: curve };
     case 'OKP': return { name: 'Ed25519' };
-    default: throw new Error('Thuật toán không hợp lệ');
+    default: throw new Error(L('Thuật toán không hợp lệ', 'Invalid algorithm'));
   }
 }
 
@@ -46,7 +49,7 @@ function signParams(alg) {
     case 'RSA-PSS': return { name: 'RSA-PSS', saltLength: HASH_LEN[hash] };
     case 'EC': return { name: 'ECDSA', hash };
     case 'OKP': return { name: 'Ed25519' };
-    default: throw new Error('Thuật toán không hợp lệ');
+    default: throw new Error(L('Thuật toán không hợp lệ', 'Invalid algorithm'));
   }
 }
 
@@ -89,7 +92,7 @@ function pemToDer(pem) {
 // RFC 7638 JWK thumbprint (SHA-256, base64url) — a standard way to derive a `kid`
 export async function jwkThumbprint(jwk) {
   const required = { RSA: ['e', 'kty', 'n'], EC: ['crv', 'kty', 'x', 'y'], OKP: ['crv', 'kty', 'x'], oct: ['k', 'kty'] }[jwk.kty];
-  if (!required) throw new Error(`kty không hợp lệ: ${jwk.kty}`);
+  if (!required) throw new Error(`${L('kty không hợp lệ', 'Invalid kty')}: ${jwk.kty}`);
   const canonical = '{' + required.map(k => `${JSON.stringify(k)}:${JSON.stringify(jwk[k])}`).join(',') + '}';
   return bytesToB64Url(await crypto.subtle.digest('SHA-256', utf8(canonical)));
 }
@@ -142,7 +145,7 @@ export async function generateJwtKey(alg, { modulusLength = 2048, kid = '' } = {
   try {
     pair = await crypto.subtle.generateKey(params, true, ['sign', 'verify']);
   } catch (err) {
-    if (info.family === 'OKP') throw new Error('Trình duyệt này chưa hỗ trợ Ed25519 trong WebCrypto (cần Chrome 137+, Firefox 129+, Safari 17+).');
+    if (info.family === 'OKP') throw new Error(L('Trình duyệt này chưa hỗ trợ Ed25519 trong WebCrypto (cần Chrome 137+, Firefox 129+, Safari 17+).', 'This browser does not support Ed25519 in WebCrypto (needs Chrome 137+, Firefox 129+, Safari 17+).'));
     throw err;
   }
 
@@ -188,7 +191,7 @@ export async function importVerifyKey(alg, material, kid) {
   const info = algInfo(alg);
   const params = keyParams(alg);
   const text = String(material || '').trim();
-  if (!text) throw new Error(info.family === 'HMAC' ? 'Chưa nhập secret' : 'Chưa nhập public key');
+  if (!text) throw new Error(info.family === 'HMAC' ? L('Chưa nhập secret', 'No secret entered') : L('Chưa nhập public key', 'No public key entered'));
 
   if (info.family === 'HMAC') {
     // Keep inner/leading spaces (they are part of the secret) but drop a trailing newline from pasting
@@ -200,11 +203,11 @@ export async function importVerifyKey(alg, material, kid) {
     try {
       jwk = JSON.parse(text);
     } catch {
-      throw new Error('JWK không phải JSON hợp lệ');
+      throw new Error(L('JWK không phải JSON hợp lệ', 'JWK is not valid JSON'));
     }
     if (Array.isArray(jwk.keys)) {
       jwk = jwk.keys.find(k => kid && k.kid === kid) || jwk.keys[0];
-      if (!jwk) throw new Error('JWKS không có key nào');
+      if (!jwk) throw new Error(L('JWKS không có key nào', 'JWKS contains no keys'));
     }
     const pub = cleanJwk(jwk, {});
     PRIVATE_MEMBERS.forEach(m => delete pub[m]);
@@ -212,15 +215,15 @@ export async function importVerifyKey(alg, material, kid) {
   }
 
   if (/BEGIN (RSA |EC |ENCRYPTED )?PRIVATE KEY/.test(text)) {
-    throw new Error('Đây là private key — hãy dán PUBLIC key để kiểm tra chữ ký');
+    throw new Error(L('Đây là private key — hãy dán PUBLIC key để kiểm tra chữ ký', 'This is a private key — paste the PUBLIC key to verify'));
   }
   if (/BEGIN RSA PUBLIC KEY/.test(text)) {
-    throw new Error('Định dạng PKCS#1 (BEGIN RSA PUBLIC KEY) chưa hỗ trợ — hãy dùng "BEGIN PUBLIC KEY" (SPKI)');
+    throw new Error(L('Định dạng PKCS#1 (BEGIN RSA PUBLIC KEY) chưa hỗ trợ — hãy dùng "BEGIN PUBLIC KEY" (SPKI)', 'PKCS#1 (BEGIN RSA PUBLIC KEY) is not supported — use "BEGIN PUBLIC KEY" (SPKI)'));
   }
   if (/BEGIN PUBLIC KEY/.test(text)) {
     return crypto.subtle.importKey('spki', pemToDer(text), params, false, ['verify']);
   }
-  throw new Error('Không nhận diện được key — dùng PEM "BEGIN PUBLIC KEY" hoặc JWK / JWKS');
+  throw new Error(L('Không nhận diện được key — dùng PEM "BEGIN PUBLIC KEY" hoặc JWK / JWKS', 'Unrecognized key — use a PEM "BEGIN PUBLIC KEY" or JWK / JWKS'));
 }
 
 export async function verifyJwt(token, key, alg) {

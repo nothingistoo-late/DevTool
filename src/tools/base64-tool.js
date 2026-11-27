@@ -1,14 +1,15 @@
 import { Icons } from '../core/icons.js';
+import { L } from '../core/i18n.js';
 import { showToast } from '../core/toast.js';
 
 export const Base64Tool = {
   id: 'base64-codec',
-  title: 'Base64 & URL Encoder / Decoder',
-  shortTitle: 'Base64 & URL Codec',
-  category: 'Encoders & Decoders',
+  get title() { return L('Mã hóa / Giải mã Base64 & URL', 'Base64 & URL Encoder / Decoder'); },
+  get shortTitle() { return L('Base64 & URL', 'Base64 & URL Codec'); },
+  get category() { return L('Mã hóa & Giải mã', 'Encoders & Decoders'); },
   icon: Icons.shield,
-  badge: 'Utility',
-  description: 'Encode and decode strings and URLs to and from Base64, URI components, and Hex format.',
+  get badge() { return L('Tiện ích', 'Utility'); },
+  get description() { return L('Mã hóa và giải mã chuỗi, URL sang/từ Base64, URI component và Hex.', 'Encode and decode strings and URLs to and from Base64, URI components, and Hex format.'); },
   tags: ['base64', 'encode', 'decode', 'url', 'uri', 'hex', 'crypto', 'string'],
 
   state: {
@@ -23,6 +24,10 @@ export const Base64Tool = {
 
   destroy() {},
 
+  lenText(n) {
+    return L(`Độ dài: ${n} ký tự`, `Length: ${n} chars`);
+  },
+
   render() {
     this.container.innerHTML = `
       <div class="flex flex-col h-full gap-3 overflow-hidden">
@@ -35,7 +40,7 @@ export const Base64Tool = {
           </div>
           <div class="flex items-center gap-2">
             <button class="btn btn-ghost btn-xs sm:btn-sm gap-1" id="btn-codec-swap">
-              ${Icons.swap} <span class="hidden sm:inline text-xs">Đổi chiều</span>
+              ${Icons.swap} <span class="hidden sm:inline text-xs">${L('Đổi chiều', 'Swap')}</span>
             </button>
             <button class="btn btn-ghost btn-xs sm:btn-sm btn-square text-error" id="btn-codec-clear">
               ${Icons.trash}
@@ -48,33 +53,33 @@ export const Base64Tool = {
           <!-- Input -->
           <div class="card bg-base-100 border border-base-content/10 shadow-sm flex flex-col h-full overflow-hidden">
             <div class="px-3 py-2 bg-base-200/50 border-b border-base-content/10 flex items-center justify-between shrink-0">
-              <span class="font-semibold text-xs text-base-content">Input (Plain Text)</span>
-              <button class="btn btn-primary btn-xs text-xs" id="btn-do-encode">Mã hóa →</button>
+              <span class="font-semibold text-xs text-base-content">${L('Đầu vào (văn bản thường)', 'Input (Plain Text)')}</span>
+              <button class="btn btn-primary btn-xs text-xs" id="btn-do-encode">${L('Mã hóa', 'Encode')} →</button>
             </div>
             <div class="flex-1 p-3 bg-base-300/30">
-              <textarea id="codec-input" class="w-full h-full p-2 bg-transparent outline-none resize-none font-code text-xs leading-5 text-base-content" placeholder="Nhập văn bản cần mã hóa/giải mã..." spellcheck="false"></textarea>
+              <textarea id="codec-input" class="w-full h-full p-2 bg-transparent outline-none resize-none font-code text-xs leading-5 text-base-content" placeholder="${L('Nhập văn bản cần mã hóa/giải mã...', 'Enter text to encode/decode...')}" spellcheck="false"></textarea>
             </div>
-            <div class="px-3 py-1.5 bg-base-200/50 border-t border-base-content/10 text-[11px] text-base-content/60 shrink-0">
-              <span id="codec-input-len">Length: 0 chars</span>
+            <div class="px-3 py-1.5 bg-base-200/50 border-t border-base-content/10 text-xs text-base-content/75 shrink-0">
+              <span id="codec-input-len">${this.lenText(0)}</span>
             </div>
           </div>
 
           <!-- Output -->
           <div class="card bg-base-100 border border-base-content/10 shadow-sm flex flex-col h-full overflow-hidden">
             <div class="px-3 py-2 bg-base-200/50 border-b border-base-content/10 flex items-center justify-between shrink-0">
-              <span class="font-semibold text-xs text-base-content">Output (Encoded / Decoded)</span>
+              <span class="font-semibold text-xs text-base-content">${L('Kết quả (đã mã hóa / giải mã)', 'Output (Encoded / Decoded)')}</span>
               <div class="flex items-center gap-1">
-                <button class="btn btn-ghost btn-xs text-xs" id="btn-do-decode">← Giải mã</button>
+                <button class="btn btn-ghost btn-xs text-xs" id="btn-do-decode">← ${L('Giải mã', 'Decode')}</button>
                 <button class="btn btn-ghost btn-xs gap-1" id="btn-codec-copy">
                   ${Icons.copy} <span class="hidden sm:inline text-xs">Copy</span>
                 </button>
               </div>
             </div>
             <div class="flex-1 p-3 bg-base-300/30">
-              <textarea id="codec-output" class="w-full h-full p-2 bg-transparent outline-none resize-none font-code text-xs leading-5 text-base-content" placeholder="Kết quả sẽ hiển thị ở đây..." spellcheck="false"></textarea>
+              <textarea id="codec-output" class="w-full h-full p-2 bg-transparent outline-none resize-none font-code text-xs leading-5 text-base-content" placeholder="${L('Kết quả sẽ hiển thị ở đây...', 'Result will appear here...')}" spellcheck="false"></textarea>
             </div>
-            <div class="px-3 py-1.5 bg-base-200/50 border-t border-base-content/10 text-[11px] text-base-content/60 shrink-0">
-              <span id="codec-output-len">Length: 0 chars</span>
+            <div class="px-3 py-1.5 bg-base-200/50 border-t border-base-content/10 text-xs text-base-content/75 shrink-0">
+              <span id="codec-output-len">${this.lenText(0)}</span>
             </div>
           </div>
         </div>
@@ -89,8 +94,8 @@ export const Base64Tool = {
     const outputLen = this.container.querySelector('#codec-output-len');
 
     const updateLens = () => {
-      inputLen.textContent = `Length: ${input.value.length} chars`;
-      outputLen.textContent = `Length: ${output.value.length} chars`;
+      inputLen.textContent = this.lenText(input.value.length);
+      outputLen.textContent = this.lenText(output.value.length);
     };
 
     input.addEventListener('input', () => {
@@ -112,7 +117,7 @@ export const Base64Tool = {
 
     this.container.querySelector('#btn-do-encode').addEventListener('click', () => {
       this.encodeAuto();
-      showToast('Đã mã hóa', 'success');
+      showToast(L('Đã mã hóa', 'Encoded'), 'success');
     });
 
     this.container.querySelector('#btn-do-decode').addEventListener('click', () => {
@@ -122,14 +127,14 @@ export const Base64Tool = {
     this.container.querySelector('#btn-codec-copy').addEventListener('click', () => {
       if (!output.value) return;
       navigator.clipboard.writeText(output.value);
-      showToast('Đã sao chép kết quả!', 'success');
+      showToast(L('Đã sao chép kết quả!', 'Result copied!'), 'success');
     });
 
     this.container.querySelector('#btn-codec-clear').addEventListener('click', () => {
       input.value = '';
       output.value = '';
       updateLens();
-      showToast('Đã xóa', 'info');
+      showToast(L('Đã xóa', 'Cleared'), 'info');
     });
 
     this.container.querySelector('#btn-codec-swap').addEventListener('click', () => {
@@ -147,7 +152,7 @@ export const Base64Tool = {
 
     if (!text) {
       output.value = '';
-      outputLen.textContent = 'Length: 0 chars';
+      outputLen.textContent = this.lenText(0);
       return;
     }
 
@@ -161,9 +166,9 @@ export const Base64Tool = {
           .map(b => b.toString(16).padStart(2, '0'))
           .join(' ');
       }
-      outputLen.textContent = `Length: ${output.value.length} chars`;
+      outputLen.textContent = this.lenText(output.value.length);
     } catch (err) {
-      output.value = `Error: ${err.message}`;
+      output.value = `${L('Lỗi', 'Error')}: ${err.message}`;
     }
   },
 
@@ -184,9 +189,9 @@ export const Base64Tool = {
         const bytes = new Uint8Array(clean.match(/.{1,2}/g).map(byte => parseInt(byte, 16)));
         input.value = new TextDecoder().decode(bytes);
       }
-      showToast('Đã giải mã thành công', 'success');
+      showToast(L('Đã giải mã thành công', 'Decoded successfully'), 'success');
     } catch (err) {
-      showToast(`Lỗi giải mã: ${err.message}`, 'danger');
+      showToast(`${L('Lỗi giải mã', 'Decode error')}: ${err.message}`, 'danger');
     }
   }
 };

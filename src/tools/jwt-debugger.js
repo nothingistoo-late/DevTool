@@ -1,16 +1,17 @@
 import { Icons } from '../core/icons.js';
+import { L, locale } from '../core/i18n.js';
 import { showToast, escapeHtml } from '../core/toast.js';
 import { JWT_ALGS, isSymmetric, importVerifyKey, verifyJwt, signJwt } from '../core/jwt-crypto.js';
 import { JwtKeyGenerator } from './jwt-key-generator.js';
 
 export const JwtDebuggerTool = {
   id: 'jwt-debugger',
-  title: 'JWT Token Debugger & Verifier',
-  shortTitle: 'JWT Debugger',
-  category: 'Security & Auth',
+  get title() { return L('Giải mã & xác minh JWT', 'JWT Token Debugger & Verifier'); },
+  get shortTitle() { return L('JWT Debugger', 'JWT Debugger'); },
+  get category() { return L('Bảo mật & Xác thực', 'Security & Auth'); },
   icon: Icons.key,
-  badge: 'Popular',
-  description: 'Decode, inspect claims & expiration, verify signatures (HS/RS/PS/ES/EdDSA) and generate JWT signing keys (secret, PEM, JWK, JWKS).',
+  get badge() { return L('Phổ biến', 'Popular'); },
+  get description() { return L('Giải mã, xem claims & thời hạn, xác minh chữ ký (HS/RS/PS/ES/EdDSA) và tạo khóa ký JWT (secret, PEM, JWK, JWKS).', 'Decode, inspect claims & expiration, verify signatures (HS/RS/PS/ES/EdDSA) and generate JWT signing keys (secret, PEM, JWK, JWKS).'); },
   tags: ['jwt', 'token', 'auth', 'bearer', 'decode', 'verify', 'json web token', 'security', 'hmac', 'rsa', 'ecdsa', 'jwk', 'jwks', 'pem', 'key generator', 'sinh key'],
 
   state: {
@@ -46,7 +47,7 @@ export const JwtDebuggerTool = {
           this.container.querySelector('#jwt-encoded-input').value = token;
           this.switchView('debugger');
           this.decodeToken(token);
-          showToast('Đã nạp token và key vào Debugger', 'success');
+          showToast(L('Đã nạp token và key vào Debugger', 'Token and key loaded into the debugger'), 'success');
         },
       });
     }
@@ -57,10 +58,10 @@ export const JwtDebuggerTool = {
       <div class="flex flex-col h-full gap-3 overflow-hidden">
       <div class="bg-base-100 border border-base-content/10 rounded-xl px-3 py-2 flex flex-wrap items-center gap-2 shrink-0 shadow-sm">
         <div class="tabs tabs-boxed bg-base-300/60 p-0.5 gap-0.5" id="jwt-tabs">
-          <button class="tab tab-xs sm:tab-sm tab-active font-medium gap-1.5" data-view="debugger">${Icons.search} Giải mã & Kiểm tra</button>
-          <button class="tab tab-xs sm:tab-sm font-medium gap-1.5" data-view="keygen">${Icons.key} Sinh Key</button>
+          <button class="tab tab-xs sm:tab-sm tab-active font-medium gap-1.5" data-view="debugger">${Icons.search} ${L('Giải mã & Kiểm tra', 'Decode & Verify')}</button>
+          <button class="tab tab-xs sm:tab-sm font-medium gap-1.5" data-view="keygen">${Icons.key} ${L('Sinh Key', 'Key Generator')}</button>
         </div>
-        <span class="text-[11px] text-base-content/50 hidden md:inline ml-auto">Mọi thao tác chạy cục bộ trong trình duyệt</span>
+        <span class="text-xs text-base-content/65 hidden md:inline ml-auto">${L('Mọi thao tác chạy cục bộ trong trình duyệt', 'Everything runs locally in your browser')}</span>
       </div>
       <div id="jwt-view-debugger" class="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 min-h-0 overflow-hidden">
         
@@ -69,20 +70,20 @@ export const JwtDebuggerTool = {
           <div class="px-3 py-2 bg-base-200/50 border-b border-base-content/10 flex items-center justify-between shrink-0">
             <div class="flex items-center gap-1.5 font-semibold text-xs text-base-content">
               <span class="text-primary">${Icons.key}</span>
-              <span>Encoded JWT Token</span>
+              <span>${L('JWT token (đã mã hóa)', 'Encoded JWT Token')}</span>
             </div>
             <div class="flex items-center gap-1">
-              <button class="btn btn-ghost btn-xs gap-1" id="btn-jwt-sample" title="Nạp token mẫu">
-                ${Icons.sparkles} <span class="hidden sm:inline text-xs">Mẫu</span>
+              <button class="btn btn-ghost btn-xs gap-1" id="btn-jwt-sample" title="${L('Nạp token mẫu', 'Load sample token')}">
+                ${Icons.sparkles} <span class="hidden sm:inline text-xs">${L('Mẫu', 'Sample')}</span>
               </button>
-              <button class="btn btn-ghost btn-xs btn-square text-error" id="btn-jwt-clear" title="Xóa">
+              <button class="btn btn-ghost btn-xs btn-square text-error" id="btn-jwt-clear" title="${L('Xóa', 'Clear')}">
                 ${Icons.trash}
               </button>
             </div>
           </div>
 
           <!-- Color Legend Header -->
-          <div class="px-3 py-1.5 bg-base-200/30 border-b border-base-content/5 flex items-center gap-3 text-[11px] shrink-0 font-mono">
+          <div class="px-3 py-1.5 bg-base-200/30 border-b border-base-content/5 flex items-center gap-3 text-xs shrink-0 font-mono">
             <span class="flex items-center gap-1 text-rose-400 font-semibold"><span class="w-2 h-2 rounded-full bg-rose-400"></span> Header</span>
             <span class="flex items-center gap-1 text-purple-400 font-semibold"><span class="w-2 h-2 rounded-full bg-purple-400"></span> Payload</span>
             <span class="flex items-center gap-1 text-sky-400 font-semibold"><span class="w-2 h-2 rounded-full bg-sky-400"></span> Signature</span>
@@ -90,19 +91,19 @@ export const JwtDebuggerTool = {
 
           <!-- Raw Token Textarea Area -->
           <div class="flex-1 p-3 bg-base-300/30 overflow-auto">
-            <textarea id="jwt-encoded-input" class="w-full h-full p-2 bg-transparent outline-none resize-none font-code text-xs leading-5 break-all text-base-content placeholder:text-base-content/40" placeholder="Dán mã Bearer JWT token vào đây (vd: eyJhbGciOiJIUzI1NiIs...)..." spellcheck="false"></textarea>
+            <textarea id="jwt-encoded-input" class="w-full h-full p-2 bg-transparent outline-none resize-none font-code text-xs leading-5 break-all text-base-content placeholder:text-base-content/55" placeholder="${L('Dán JWT token vào đây (vd', 'Paste a JWT token here (e.g.')}: eyJhbGciOiJIUzI1NiIs...)..." spellcheck="false"></textarea>
           </div>
 
           <!-- Secret Key Verification Footer -->
           <div class="p-3 bg-base-200/50 border-t border-base-content/10 flex flex-col gap-2 shrink-0">
             <div class="flex items-center justify-between gap-2">
-              <label id="jwt-key-label" class="text-[11px] font-semibold text-base-content/80">Secret key (HMAC) để kiểm tra chữ ký</label>
-              <span id="jwt-verify-badge" class="badge badge-sm badge-ghost text-[10px] shrink-0">Chưa kiểm tra</span>
+              <label id="jwt-key-label" class="text-xs font-semibold text-base-content/80">${L('Secret key (HMAC) để kiểm tra chữ ký', 'Secret key (HMAC) to verify the signature')}</label>
+              <span id="jwt-verify-badge" class="badge badge-sm badge-ghost text-[12px] shrink-0">${L('Chưa kiểm tra', 'Not verified')}</span>
             </div>
-            <textarea id="jwt-secret-input" rows="2" placeholder="Nhập secret key..." class="textarea textarea-bordered textarea-xs w-full font-code text-xs leading-4 bg-base-100 resize-y" spellcheck="false">your-256-bit-secret</textarea>
+            <textarea id="jwt-secret-input" rows="2" placeholder="${L('Nhập secret key...', 'Enter the secret key...')}" class="textarea textarea-bordered textarea-xs w-full font-code text-xs leading-4 bg-base-100 resize-y" spellcheck="false">your-256-bit-secret</textarea>
             <div class="flex items-center justify-between gap-2">
-              <span id="jwt-verify-error" class="text-[11px] text-error truncate"></span>
-              <button class="btn btn-primary btn-xs text-xs shrink-0" id="btn-verify-sig">Kiểm tra chữ ký</button>
+              <span id="jwt-verify-error" class="text-xs text-error truncate"></span>
+              <button class="btn btn-primary btn-xs text-xs shrink-0" id="btn-verify-sig">${L('Kiểm tra chữ ký', 'Verify signature')}</button>
             </div>
           </div>
         </div>
@@ -115,13 +116,13 @@ export const JwtDebuggerTool = {
             <div class="flex items-center gap-2.5 truncate">
               <span id="jwt-status-icon" class="text-emerald-500">${Icons.check}</span>
               <div class="truncate">
-                <div id="jwt-status-title" class="font-bold text-xs text-base-content">Token hợp lệ</div>
-                <div id="jwt-status-desc" class="text-[11px] text-base-content/60 truncate">Đang phân tích hạn sử dụng...</div>
+                <div id="jwt-status-title" class="font-bold text-xs text-base-content">${L('Token hợp lệ', 'Valid token')}</div>
+                <div id="jwt-status-desc" class="text-xs text-base-content/75 truncate">${L('Đang phân tích hạn sử dụng...', 'Checking expiration...')}</div>
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button class="btn btn-ghost btn-xs gap-1" id="btn-copy-payload">
-                ${Icons.copy} <span class="text-xs">Copy Payload</span>
+                ${Icons.copy} <span class="text-xs">${L('Copy Payload', 'Copy Payload')}</span>
               </button>
             </div>
           </div>
@@ -132,7 +133,7 @@ export const JwtDebuggerTool = {
             <!-- Header Card -->
             <div class="card bg-base-100 border border-base-content/10 shadow-sm shrink-0">
               <div class="px-3 py-1.5 bg-rose-500/10 border-b border-rose-500/20 flex items-center justify-between shrink-0">
-                <span class="font-bold text-xs text-rose-400">HEADER: Thuật toán & Loại Token</span>
+                <span class="font-bold text-xs text-rose-400">HEADER: ${L('Thuật toán & loại token', 'Algorithm & token type')}</span>
                 <span id="jwt-alg-badge" class="badge badge-xs badge-ghost font-mono">HS256</span>
               </div>
               <div class="p-3 font-code text-xs bg-base-300/30 overflow-x-auto">
@@ -143,7 +144,7 @@ export const JwtDebuggerTool = {
             <!-- Payload Card -->
             <div class="card bg-base-100 border border-base-content/10 shadow-sm flex-1 min-h-[180px] flex flex-col">
               <div class="px-3 py-1.5 bg-purple-500/10 border-b border-purple-500/20 flex items-center justify-between shrink-0">
-                <span class="font-bold text-xs text-purple-400">PAYLOAD: Dữ liệu & Claims</span>
+                <span class="font-bold text-xs text-purple-400">PAYLOAD: ${L('Dữ liệu & claims', 'Data & claims')}</span>
                 <span id="jwt-claims-count" class="badge badge-xs badge-ghost font-mono">0 claims</span>
               </div>
               
@@ -180,7 +181,7 @@ export const JwtDebuggerTool = {
     this.container.querySelector('#btn-jwt-clear').addEventListener('click', () => {
       tokenInput.value = '';
       this.clearDecoded();
-      showToast('Đã xóa token', 'info');
+      showToast(L('Đã xóa token', 'Token cleared'), 'info');
     });
 
     this.container.querySelector('#btn-verify-sig').addEventListener('click', () => {
@@ -199,7 +200,7 @@ export const JwtDebuggerTool = {
     this.container.querySelector('#btn-copy-payload').addEventListener('click', () => {
       if (!this.state.payloadObj) return;
       navigator.clipboard.writeText(JSON.stringify(this.state.payloadObj, null, 2));
-      showToast('Đã sao chép Payload JSON!', 'success');
+      showToast(L('Đã sao chép Payload JSON!', 'Payload JSON copied!'), 'success');
     });
   },
 
@@ -228,7 +229,7 @@ export const JwtDebuggerTool = {
     const tokenInput = this.container.querySelector('#jwt-encoded-input');
     tokenInput.value = token;
     this.decodeToken(token);
-    showToast('Đã nạp JWT token mẫu', 'success');
+    showToast(L('Đã nạp JWT token mẫu', 'Sample JWT loaded'), 'success');
   },
 
   decodeToken(tokenStr) {
@@ -242,7 +243,7 @@ export const JwtDebuggerTool = {
 
     const parts = cleanToken.split('.');
     if (parts.length < 2) {
-      this.showInvalid('Cấu trúc JWT không hợp lệ (cần ít nhất 2 phần phân tách bằng dấu chấm)');
+      this.showInvalid(L('Cấu trúc JWT không hợp lệ (cần ít nhất 2 phần phân tách bằng dấu chấm)', 'Invalid JWT structure (needs at least 2 dot-separated parts)'));
       return;
     }
 
@@ -260,7 +261,7 @@ export const JwtDebuggerTool = {
       this.renderDecoded(headerObj, payloadObj, parts);
       this.verifySignature(cleanToken, this.container.querySelector('#jwt-secret-input').value, false);
     } catch (err) {
-      this.showInvalid(`Lỗi giải mã JSON Base64: ${err.message}`);
+      this.showInvalid(`${L('Lỗi giải mã JSON Base64', 'Base64 JSON decode error')}: ${err.message}`);
     }
   },
 
@@ -281,7 +282,7 @@ export const JwtDebuggerTool = {
 
     const nowSec = Math.floor(Date.now() / 1000);
     let isExpired = false;
-    let expDesc = 'Không có hạn sử dụng (Chưa đặt exp)';
+    let expDesc = L('Không có hạn sử dụng (chưa đặt exp)', 'No expiration (exp not set)');
 
     if (payloadObj.exp) {
       const expSec = payloadObj.exp;
@@ -293,16 +294,16 @@ export const JwtDebuggerTool = {
         const absDiff = Math.abs(diffSec);
         const mins = Math.floor(absDiff / 60);
         const hours = Math.floor(mins / 60);
-        expDesc = `Đã hết hạn ${hours > 0 ? `${hours} giờ ` : ''}${mins % 60} phút trước (${expDate.toLocaleString('vi-VN')})`;
+        expDesc = L(`Đã hết hạn ${hours > 0 ? `${hours} giờ ` : ''}${mins % 60} phút trước`, `Expired ${hours > 0 ? `${hours}h ` : ''}${mins % 60}m ago`) + ` (${expDate.toLocaleString(locale())})`;
       } else {
         const mins = Math.floor(diffSec / 60);
         const hours = Math.floor(mins / 60);
-        expDesc = `Còn hạn trong ${hours > 0 ? `${hours} giờ ` : ''}${mins % 60} phút (${expDate.toLocaleString('vi-VN')})`;
+        expDesc = L(`Còn hạn trong ${hours > 0 ? `${hours} giờ ` : ''}${mins % 60} phút`, `Expires in ${hours > 0 ? `${hours}h ` : ''}${mins % 60}m`) + ` (${expDate.toLocaleString(locale())})`;
       }
 
       breakdownEl.innerHTML += `
         <div class="p-2 rounded-lg bg-base-100 border border-base-content/5 ${isExpired ? 'border-error/40 bg-error/5' : 'border-success/40 bg-success/5'}">
-          <span class="text-base-content/50 block text-[10px] uppercase font-bold">Hạn sử dụng (exp)</span>
+          <span class="text-base-content/65 block text-[12px] uppercase font-bold">${L('Hạn sử dụng', 'Expires')} (exp)</span>
           <span class="font-semibold ${isExpired ? 'text-error' : 'text-success'} font-mono text-xs">${escapeHtml(expDesc)}</span>
         </div>
       `;
@@ -312,8 +313,8 @@ export const JwtDebuggerTool = {
       const iatDate = new Date(payloadObj.iat * 1000);
       breakdownEl.innerHTML += `
         <div class="p-2 rounded-lg bg-base-100 border border-base-content/5">
-          <span class="text-base-content/50 block text-[10px] uppercase font-bold">Khởi tạo lúc (iat)</span>
-          <span class="font-semibold text-base-content font-mono text-xs">${iatDate.toLocaleString('vi-VN')}</span>
+          <span class="text-base-content/65 block text-[12px] uppercase font-bold">${L('Khởi tạo lúc', 'Issued at')} (iat)</span>
+          <span class="font-semibold text-base-content font-mono text-xs">${iatDate.toLocaleString(locale())}</span>
         </div>
       `;
     }
@@ -321,7 +322,7 @@ export const JwtDebuggerTool = {
     if (payloadObj.sub) {
       breakdownEl.innerHTML += `
         <div class="p-2 rounded-lg bg-base-100 border border-base-content/5">
-          <span class="text-base-content/50 block text-[10px] uppercase font-bold">Đối tượng (sub / User ID)</span>
+          <span class="text-base-content/65 block text-[12px] uppercase font-bold">${L('Đối tượng', 'Subject')} (sub / User ID)</span>
           <span class="font-semibold text-base-content font-mono text-xs">${escapeHtml(String(payloadObj.sub))}</span>
         </div>
       `;
@@ -330,7 +331,7 @@ export const JwtDebuggerTool = {
     if (payloadObj.iss) {
       breakdownEl.innerHTML += `
         <div class="p-2 rounded-lg bg-base-100 border border-base-content/5">
-          <span class="text-base-content/50 block text-[10px] uppercase font-bold">Nhà phát hành (iss)</span>
+          <span class="text-base-content/65 block text-[12px] uppercase font-bold">${L('Nhà phát hành', 'Issuer')} (iss)</span>
           <span class="font-semibold text-base-content font-mono text-xs">${escapeHtml(String(payloadObj.iss))}</span>
         </div>
       `;
@@ -342,13 +343,13 @@ export const JwtDebuggerTool = {
     const statusIcon = this.container.querySelector('#jwt-status-icon');
 
     if (isExpired) {
-      statusTitle.textContent = 'Token ĐÃ HẾT HẠN (Expired)';
+      statusTitle.textContent = L('Token ĐÃ HẾT HẠN', 'Token EXPIRED');
       statusTitle.className = 'font-bold text-xs text-error';
       statusDesc.textContent = expDesc;
       statusIcon.innerHTML = Icons.alertCircle;
       statusIcon.className = 'text-error';
     } else {
-      statusTitle.textContent = 'Token HỢP LỆ (Active)';
+      statusTitle.textContent = L('Token CÒN HẠN', 'Token ACTIVE');
       statusTitle.className = 'font-bold text-xs text-success';
       statusDesc.textContent = expDesc;
       statusIcon.innerHTML = Icons.check;
@@ -360,17 +361,17 @@ export const JwtDebuggerTool = {
     const label = this.container.querySelector('#jwt-key-label');
     const input = this.container.querySelector('#jwt-secret-input');
     if (!JWT_ALGS[alg] || isSymmetric(alg)) {
-      label.textContent = `Secret key (HMAC${alg ? ' · ' + alg : ''}) để kiểm tra chữ ký`;
-      input.placeholder = 'Nhập secret key...';
+      label.textContent = `Secret key (HMAC${alg ? ' · ' + alg : ''}) ${L('để kiểm tra chữ ký', 'to verify the signature')}`;
+      input.placeholder = L('Nhập secret key...', 'Enter the secret key...');
     } else {
-      label.textContent = `Public key (${alg}) — PEM hoặc JWK / JWKS`;
-      input.placeholder = '-----BEGIN PUBLIC KEY----- ...   hoặc   {"keys":[...]}';
+      label.textContent = `Public key (${alg}) — PEM ${L('hoặc', 'or')} JWK / JWKS`;
+      input.placeholder = `-----BEGIN PUBLIC KEY----- ...   ${L('hoặc', 'or')}   {"keys":[...]}`;
     }
   },
 
   setVerifyBadge(cls, text, error = '') {
     const badge = this.container.querySelector('#jwt-verify-badge');
-    badge.className = `badge badge-sm ${cls} text-[10px] shrink-0`;
+    badge.className = `badge badge-sm ${cls} text-[12px] shrink-0`;
     badge.textContent = text;
     this.container.querySelector('#jwt-verify-error').textContent = error;
   },
@@ -382,15 +383,15 @@ export const JwtDebuggerTool = {
     this.updateKeyLabel(alg);
 
     if (alg === 'none' || parts.length < 3 || !parts[2]) {
-      this.setVerifyBadge('badge-ghost', 'Không có chữ ký (Unsigned)');
+      this.setVerifyBadge('badge-ghost', L('Không có chữ ký', 'Unsigned'));
       return;
     }
     if (!JWT_ALGS[alg]) {
-      this.setVerifyBadge('badge-warning text-white', `Chưa hỗ trợ ${alg || '?'}`);
+      this.setVerifyBadge('badge-warning text-white', `${L('Chưa hỗ trợ', 'Unsupported')} ${alg || '?'}`);
       return;
     }
     if (!String(keyMaterial || '').trim()) {
-      this.setVerifyBadge('badge-warning text-white', isSymmetric(alg) ? 'Chưa nhập Secret' : 'Chưa nhập Public key');
+      this.setVerifyBadge('badge-warning text-white', isSymmetric(alg) ? L('Chưa nhập secret', 'No secret entered') : L('Chưa nhập public key', 'No public key entered'));
       return;
     }
 
@@ -400,15 +401,15 @@ export const JwtDebuggerTool = {
       const ok = await verifyJwt(parts.join('.'), key, alg);
       if (runId !== this.verifyRun) return;
       if (ok) {
-        this.setVerifyBadge('badge-success text-white', 'Chữ ký HỢP LỆ (Signature Verified)');
-        if (notify) showToast(`Chữ ký ${alg} hợp lệ!`, 'success');
+        this.setVerifyBadge('badge-success text-white', L('Chữ ký HỢP LỆ', 'Signature verified'));
+        if (notify) showToast(L(`Chữ ký ${alg} hợp lệ!`, `${alg} signature is valid!`), 'success');
       } else {
-        this.setVerifyBadge('badge-error text-white', 'Chữ ký KHÔNG KHỚP (Invalid)');
-        if (notify) showToast('Chữ ký không khớp với key đã nhập!', 'danger');
+        this.setVerifyBadge('badge-error text-white', L('Chữ ký KHÔNG KHỚP', 'Invalid signature'));
+        if (notify) showToast(L('Chữ ký không khớp với key đã nhập!', 'The signature does not match this key!'), 'danger');
       }
     } catch (err) {
       if (runId !== this.verifyRun) return;
-      this.setVerifyBadge('badge-error text-white', 'Lỗi key', err.message);
+      this.setVerifyBadge('badge-error text-white', L('Lỗi key', 'Key error'), err.message);
       if (notify) showToast(err.message, 'danger');
     }
   },
@@ -444,18 +445,18 @@ export const JwtDebuggerTool = {
     this.container.querySelector('#jwt-claims-breakdown').innerHTML = '';
     this.container.querySelector('#jwt-alg-badge').textContent = '-';
     this.container.querySelector('#jwt-claims-count').textContent = '0 claims';
-    this.container.querySelector('#jwt-verify-badge').textContent = 'Chưa kiểm tra';
-    this.container.querySelector('#jwt-verify-badge').className = 'badge badge-sm badge-ghost text-[10px] shrink-0';
+    this.container.querySelector('#jwt-verify-badge').textContent = L('Chưa kiểm tra', 'Not verified');
+    this.container.querySelector('#jwt-verify-badge').className = 'badge badge-sm badge-ghost text-[12px] shrink-0';
     this.container.querySelector('#jwt-verify-error').textContent = '';
-    this.container.querySelector('#jwt-status-title').textContent = 'Chưa có token';
-    this.container.querySelector('#jwt-status-desc').textContent = 'Dán token JWT để xem giải mã chi tiết';
+    this.container.querySelector('#jwt-status-title').textContent = L('Chưa có token', 'No token');
+    this.container.querySelector('#jwt-status-desc').textContent = L('Dán token JWT để xem giải mã chi tiết', 'Paste a JWT to see it decoded');
   },
 
   showInvalid(msg) {
     this.state.headerObj = null;
     this.state.payloadObj = null;
-    this.setVerifyBadge('badge-ghost', 'Chưa kiểm tra');
-    this.container.querySelector('#jwt-status-title').textContent = 'Token Không Hợp Lệ';
+    this.setVerifyBadge('badge-ghost', L('Chưa kiểm tra', 'Not verified'));
+    this.container.querySelector('#jwt-status-title').textContent = L('Token không hợp lệ', 'Invalid token');
     this.container.querySelector('#jwt-status-title').className = 'font-bold text-xs text-error';
     this.container.querySelector('#jwt-status-desc').textContent = msg;
     this.container.querySelector('#jwt-status-icon').innerHTML = Icons.alertCircle;

@@ -1,14 +1,15 @@
 import { Icons } from '../core/icons.js';
+import { L } from '../core/i18n.js';
 import { showToast, escapeHtml } from '../core/toast.js';
 
 export const RegexTesterTool = {
   id: 'regex-tester',
-  title: 'Regex Tester & Cheatsheet',
-  shortTitle: 'Regex Tester',
-  category: 'Text & Comparison',
+  get title() { return L('Kiểm thử Regex & Cheatsheet', 'Regex Tester & Cheatsheet'); },
+  get shortTitle() { return L('Regex Tester', 'Regex Tester'); },
+  get category() { return L('Văn bản & So sánh', 'Text & Comparison'); },
   icon: Icons.regex,
-  badge: 'Popular',
-  description: 'Test regular expressions in real-time with capture groups, live match highlighting, string replacement, and cheatsheet.',
+  get badge() { return L('Phổ biến', 'Popular'); },
+  get description() { return L('Kiểm thử biểu thức chính quy theo thời gian thực: capture group, tô sáng kết quả, thay thế chuỗi và bảng tra cứu.', 'Test regular expressions in real-time with capture groups, live match highlighting, string replacement, and cheatsheet.'); },
   tags: ['regex', 'regexp', 'regular expression', 'pattern', 'test', 'matcher', 'cheatsheet', 'replace'],
 
   state: {
@@ -50,17 +51,17 @@ Khong phai email hop le: user@, @domain.com, test@domain`,
             <!-- Pre-built Presets Dropdown -->
             <div class="dropdown dropdown-end">
               <div tabindex="0" role="button" class="btn btn-xs btn-outline border-base-content/20 gap-1 font-medium">
-                ${Icons.sparkles} <span>Mẫu Regex thông dụng</span>
+                ${Icons.sparkles} <span>${L('Mẫu Regex thông dụng', 'Common patterns')}</span>
               </div>
               <ul tabindex="0" class="dropdown-content z-50 menu p-2 shadow-xl bg-base-100 rounded-box w-64 text-xs border border-base-content/15 space-y-1 mt-1">
-                <li class="menu-title text-[10px] uppercase font-bold text-base-content/50">Chọn mẫu nhanh</li>
-                <li><button class="btn-preset" data-preset="email">📧 Địa chỉ Email</button></li>
+                <li class="menu-title text-[12px] uppercase font-bold text-base-content/65">${L('Chọn mẫu nhanh', 'Quick presets')}</li>
+                <li><button class="btn-preset" data-preset="email">📧 ${L('Địa chỉ Email', 'Email address')}</button></li>
                 <li><button class="btn-preset" data-preset="url">🌐 URL / Web Link</button></li>
-                <li><button class="btn-preset" data-preset="phone">📱 Số điện thoại VN</button></li>
-                <li><button class="btn-preset" data-preset="ipv4">🖥️ Địa chỉ IPv4</button></li>
+                <li><button class="btn-preset" data-preset="phone">📱 ${L('Số điện thoại VN', 'Vietnamese phone')}</button></li>
+                <li><button class="btn-preset" data-preset="ipv4">🖥️ ${L('Địa chỉ IPv4', 'IPv4 address')}</button></li>
                 <li><button class="btn-preset" data-preset="uuid">🔑 UUID / GUID</button></li>
-                <li><button class="btn-preset" data-preset="date">📅 Ngày YYYY-MM-DD</button></li>
-                <li><button class="btn-preset" data-preset="hex">🎨 Mã màu Hex (#fff)</button></li>
+                <li><button class="btn-preset" data-preset="date">📅 ${L('Ngày', 'Date')} YYYY-MM-DD</button></li>
+                <li><button class="btn-preset" data-preset="hex">🎨 ${L('Mã màu Hex', 'Hex color')} (#fff)</button></li>
               </ul>
             </div>
           </div>
@@ -68,15 +69,15 @@ Khong phai email hop le: user@, @domain.com, test@domain`,
           <!-- Pattern Input Row with / and Flags -->
           <div class="flex items-center gap-2">
             <span class="text-lg font-mono font-bold text-primary select-none">/</span>
-            <input type="text" id="regex-pattern-input" class="input input-sm input-bordered flex-1 font-code text-xs focus:input-primary bg-base-200/50" value="${escapeHtml(this.state.pattern)}" placeholder="Nhập biểu thức chính quy (vd: [a-z]+)..." spellcheck="false" />
+            <input type="text" id="regex-pattern-input" class="input input-sm input-bordered flex-1 font-code text-xs focus:input-primary bg-base-200/50" value="${escapeHtml(this.state.pattern)}" placeholder="${L('Nhập biểu thức chính quy (vd', 'Enter a regular expression (e.g.')}: [a-z]+)..." spellcheck="false" />
             <span class="text-lg font-mono font-bold text-primary select-none">/</span>
 
             <!-- Flags Checkboxes / Buttons -->
             <div class="join border border-base-content/10 bg-base-200/50 rounded-lg p-0.5">
-              <button class="join-item btn btn-xs ${this.state.flags.g ? 'btn-primary' : 'btn-ghost'} font-mono" data-flag="g" title="Global (tìm tất cả)">g</button>
-              <button class="join-item btn btn-xs ${this.state.flags.i ? 'btn-primary' : 'btn-ghost'} font-mono" data-flag="i" title="Case insensitive (không phân biệt hoa/thường)">i</button>
-              <button class="join-item btn btn-xs ${this.state.flags.m ? 'btn-primary' : 'btn-ghost'} font-mono" data-flag="m" title="Multiline (nhiều dòng)">m</button>
-              <button class="join-item btn btn-xs ${this.state.flags.s ? 'btn-primary' : 'btn-ghost'} font-mono" data-flag="s" title="DotAll (dấu . match cả ký tự xuống dòng)">s</button>
+              <button class="join-item btn btn-xs ${this.state.flags.g ? 'btn-primary' : 'btn-ghost'} font-mono" data-flag="g" title="${L('Global (tìm tất cả)', 'Global (find all)')}">g</button>
+              <button class="join-item btn btn-xs ${this.state.flags.i ? 'btn-primary' : 'btn-ghost'} font-mono" data-flag="i" title="${L('Không phân biệt hoa/thường', 'Case insensitive')}">i</button>
+              <button class="join-item btn btn-xs ${this.state.flags.m ? 'btn-primary' : 'btn-ghost'} font-mono" data-flag="m" title="${L('Nhiều dòng (^ $ theo từng dòng)', 'Multiline (^ $ per line)')}">m</button>
+              <button class="join-item btn btn-xs ${this.state.flags.s ? 'btn-primary' : 'btn-ghost'} font-mono" data-flag="s" title="${L('DotAll (dấu . khớp cả ký tự xuống dòng)', 'DotAll (. also matches newlines)')}">s</button>
             </div>
           </div>
 
@@ -92,21 +93,21 @@ Khong phai email hop le: user@, @domain.com, test@domain`,
           <!-- Left Column: Test String Input & Highlight Overlay -->
           <div class="lg:col-span-6 card bg-base-100 border border-base-content/10 shadow-sm flex flex-col h-full overflow-hidden">
             <div class="px-3 py-2 bg-base-200/50 border-b border-base-content/10 flex items-center justify-between shrink-0">
-              <span class="font-semibold text-xs text-base-content">Văn bản kiểm thử (Test String)</span>
-              <button class="btn btn-ghost btn-xs btn-square text-error" id="btn-clear-test-text" title="Xóa văn bản">
+              <span class="font-semibold text-xs text-base-content">${L('Văn bản kiểm thử', 'Test string')}</span>
+              <button class="btn btn-ghost btn-xs btn-square text-error" id="btn-clear-test-text" title="${L('Xóa văn bản', 'Clear text')}">
                 ${Icons.trash}
               </button>
             </div>
 
             <!-- Test String Editor -->
             <div class="flex-1 p-3 bg-base-300/30 overflow-auto">
-              <textarea id="regex-test-input" class="w-full h-full p-2 bg-transparent outline-none resize-none font-code text-xs leading-5 text-base-content placeholder:text-base-content/40" placeholder="Nhập chuỗi văn bản cần kiểm tra regex vào đây..." spellcheck="false">${escapeHtml(this.state.testText)}</textarea>
+              <textarea id="regex-test-input" class="w-full h-full p-2 bg-transparent outline-none resize-none font-code text-xs leading-5 text-base-content placeholder:text-base-content/55" placeholder="${L('Nhập chuỗi văn bản cần kiểm tra regex vào đây...', 'Enter the text to test the regex against...')}" spellcheck="false">${escapeHtml(this.state.testText)}</textarea>
             </div>
 
             <!-- Footer Stats -->
-            <div class="px-3 py-1.5 bg-base-200/50 border-t border-base-content/10 flex items-center justify-between text-[11px] text-base-content/60 shrink-0">
-              <span id="match-count-badge" class="badge badge-sm badge-success text-white font-mono text-[10px]">0 Matches</span>
-              <span id="test-len-stat">0 ký tự</span>
+            <div class="px-3 py-1.5 bg-base-200/50 border-t border-base-content/10 flex items-center justify-between text-xs text-base-content/75 shrink-0">
+              <span id="match-count-badge" class="badge badge-sm badge-success text-white font-mono text-[12px]">0 Matches</span>
+              <span id="test-len-stat">0 ${L('ký tự', 'chars')}</span>
             </div>
           </div>
 
@@ -115,9 +116,9 @@ Khong phai email hop le: user@, @domain.com, test@domain`,
             <!-- Tabs Header -->
             <div class="px-3 py-1.5 bg-base-200/50 border-b border-base-content/10 flex items-center justify-between shrink-0">
               <div class="tabs tabs-boxed bg-base-300/60 p-0.5 gap-0.5" id="regex-result-tabs">
-                <button class="tab tab-xs tab-active font-medium text-xs" data-tab="matches">Matches & Groups</button>
-                <button class="tab tab-xs font-medium text-xs" data-tab="replace">Thay thế (Replace)</button>
-                <button class="tab tab-xs font-medium text-xs" data-tab="cheatsheet">Bảng tra cứu (Cheatsheet)</button>
+                <button class="tab tab-xs tab-active font-medium text-xs" data-tab="matches">${L('Kết quả & Groups', 'Matches & Groups')}</button>
+                <button class="tab tab-xs font-medium text-xs" data-tab="replace">${L('Thay thế', 'Replace')}</button>
+                <button class="tab tab-xs font-medium text-xs" data-tab="cheatsheet">${L('Bảng tra cứu', 'Cheatsheet')}</button>
               </div>
             </div>
 
@@ -129,12 +130,12 @@ Khong phai email hop le: user@, @domain.com, test@domain`,
             <!-- Tab 2: Replace String -->
             <div id="tab-replace-content" class="flex-1 flex flex-col p-3 gap-3 overflow-hidden hidden bg-base-300/20">
               <div>
-                <label class="label p-0 pb-1 text-xs font-semibold text-base-content">Mẫu thay thế (Substitution pattern)</label>
-                <input type="text" id="regex-replace-input" class="input input-sm input-bordered w-full font-code text-xs bg-base-100" value="${escapeHtml(this.state.replacePattern)}" placeholder="Dùng $1, $2 cho capture groups (vd: [$1])..." />
+                <label class="label p-0 pb-1 text-xs font-semibold text-base-content">${L('Mẫu thay thế', 'Substitution pattern')}</label>
+                <input type="text" id="regex-replace-input" class="input input-sm input-bordered w-full font-code text-xs bg-base-100" value="${escapeHtml(this.state.replacePattern)}" placeholder="${L('Dùng $1, $2 cho capture groups (vd: [$1])...', 'Use $1, $2 for capture groups (e.g. [$1])...')}" />
               </div>
               <div class="flex-1 flex flex-col min-h-0">
                 <div class="flex items-center justify-between pb-1">
-                  <label class="text-xs font-semibold text-base-content">Kết quả sau thay thế</label>
+                  <label class="text-xs font-semibold text-base-content">${L('Kết quả sau thay thế', 'Result after replacement')}</label>
                   <button class="btn btn-ghost btn-xs text-xs gap-1" id="btn-copy-replaced">
                     ${Icons.copy} Copy
                   </button>
@@ -146,30 +147,30 @@ Khong phai email hop le: user@, @domain.com, test@domain`,
             <!-- Tab 3: Cheatsheet Reference Table -->
             <div id="tab-cheatsheet-content" class="flex-1 overflow-auto p-3 text-xs bg-base-300/20 hidden space-y-3">
               <div>
-                <h3 class="font-bold text-xs uppercase text-primary mb-1.5">Ký tự đặc biệt thông dụng</h3>
-                <div class="grid grid-cols-2 gap-1.5 font-mono text-[11px]">
-                  <div class="p-1.5 rounded bg-base-100 border border-base-content/5"><code class="text-primary font-bold">.</code> : Bất kỳ ký tự nào</div>
-                  <div class="p-1.5 rounded bg-base-100 border border-base-content/5"><code class="text-primary font-bold">\\d</code> : Chữ số [0-9]</div>
-                  <div class="p-1.5 rounded bg-base-100 border border-base-content/5"><code class="text-primary font-bold">\\w</code> : Ký tự chữ/số/gạch dưới</div>
-                  <div class="p-1.5 rounded bg-base-100 border border-base-content/5"><code class="text-primary font-bold">\\s</code> : Khoảng trắng, tab, xuống dòng</div>
-                  <div class="p-1.5 rounded bg-base-100 border border-base-content/5"><code class="text-primary font-bold">^</code> : Bắt đầu chuỗi/dòng</div>
-                  <div class="p-1.5 rounded bg-base-100 border border-base-content/5"><code class="text-primary font-bold">$</code> : Kết thúc chuỗi/dòng</div>
+                <h3 class="font-bold text-xs uppercase text-primary mb-1.5">${L('Ký tự đặc biệt thông dụng', 'Common tokens')}</h3>
+                <div class="grid grid-cols-2 gap-1.5 font-mono text-xs">
+                  <div class="p-1.5 rounded bg-base-100 border border-base-content/5"><code class="text-primary font-bold">.</code> : ${L('Bất kỳ ký tự nào', 'Any character')}</div>
+                  <div class="p-1.5 rounded bg-base-100 border border-base-content/5"><code class="text-primary font-bold">\\d</code> : ${L('Chữ số', 'Digit')} [0-9]</div>
+                  <div class="p-1.5 rounded bg-base-100 border border-base-content/5"><code class="text-primary font-bold">\\w</code> : ${L('Ký tự chữ/số/gạch dưới', 'Word character (letter/digit/_)')}</div>
+                  <div class="p-1.5 rounded bg-base-100 border border-base-content/5"><code class="text-primary font-bold">\\s</code> : ${L('Khoảng trắng, tab, xuống dòng', 'Whitespace, tab, newline')}</div>
+                  <div class="p-1.5 rounded bg-base-100 border border-base-content/5"><code class="text-primary font-bold">^</code> : ${L('Bắt đầu chuỗi/dòng', 'Start of string/line')}</div>
+                  <div class="p-1.5 rounded bg-base-100 border border-base-content/5"><code class="text-primary font-bold">$</code> : ${L('Kết thúc chuỗi/dòng', 'End of string/line')}</div>
                 </div>
               </div>
 
               <div>
-                <h3 class="font-bold text-xs uppercase text-primary mb-1.5">Số lượng lặp lại (Quantifiers)</h3>
-                <div class="grid grid-cols-2 gap-1.5 font-mono text-[11px]">
-                  <div class="p-1.5 rounded bg-base-100 border border-base-content/5"><code class="text-primary font-bold">*</code> : 0 hoặc nhiều lần</div>
-                  <div class="p-1.5 rounded bg-base-100 border border-base-content/5"><code class="text-primary font-bold">+</code> : 1 hoặc nhiều lần</div>
-                  <div class="p-1.5 rounded bg-base-100 border border-base-content/5"><code class="text-primary font-bold">?</code> : 0 hoặc 1 lần (optional)</div>
-                  <div class="p-1.5 rounded bg-base-100 border border-base-content/5"><code class="text-primary font-bold">{n,m}</code> : Từ n đến m lần</div>
+                <h3 class="font-bold text-xs uppercase text-primary mb-1.5">${L('Số lần lặp (Quantifiers)', 'Quantifiers')}</h3>
+                <div class="grid grid-cols-2 gap-1.5 font-mono text-xs">
+                  <div class="p-1.5 rounded bg-base-100 border border-base-content/5"><code class="text-primary font-bold">*</code> : ${L('0 hoặc nhiều lần', '0 or more times')}</div>
+                  <div class="p-1.5 rounded bg-base-100 border border-base-content/5"><code class="text-primary font-bold">+</code> : ${L('1 hoặc nhiều lần', '1 or more times')}</div>
+                  <div class="p-1.5 rounded bg-base-100 border border-base-content/5"><code class="text-primary font-bold">?</code> : ${L('0 hoặc 1 lần (tùy chọn)', '0 or 1 time (optional)')}</div>
+                  <div class="p-1.5 rounded bg-base-100 border border-base-content/5"><code class="text-primary font-bold">{n,m}</code> : ${L('Từ n đến m lần', 'Between n and m times')}</div>
                 </div>
               </div>
 
               <div>
-                <h3 class="font-bold text-xs uppercase text-primary mb-1.5">Nhóm & Điều kiện (Groups & Lookaround)</h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 font-mono text-[11px]">
+                <h3 class="font-bold text-xs uppercase text-primary mb-1.5">${L('Nhóm & Điều kiện (Groups & Lookaround)', 'Groups & Lookaround')}</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 font-mono text-xs">
                   <div class="p-1.5 rounded bg-base-100 border border-base-content/5"><code class="text-primary font-bold">(abc)</code> : Capture group</div>
                   <div class="p-1.5 rounded bg-base-100 border border-base-content/5"><code class="text-primary font-bold">(?:abc)</code> : Non-capturing group</div>
                   <div class="p-1.5 rounded bg-base-100 border border-base-content/5"><code class="text-primary font-bold">(?=abc)</code> : Positive Lookahead</div>
@@ -232,7 +233,7 @@ Khong phai email hop le: user@, @domain.com, test@domain`,
       testInput.value = '';
       this.state.testText = '';
       this.runRegexTest();
-      showToast('Đã xóa văn bản test', 'info');
+      showToast(L('Đã xóa văn bản test', 'Test text cleared'), 'info');
     });
 
     // Copy replaced
@@ -240,7 +241,7 @@ Khong phai email hop le: user@, @domain.com, test@domain`,
       const replacedText = this.container.querySelector('#regex-replace-output').textContent;
       if (!replacedText) return;
       navigator.clipboard.writeText(replacedText);
-      showToast('Đã sao chép chuỗi sau thay thế!', 'success');
+      showToast(L('Đã sao chép chuỗi sau thay thế!', 'Replaced text copied!'), 'success');
     });
 
     // Preset dropdown clicks
@@ -275,7 +276,7 @@ Khong phai email hop le: user@, @domain.com, test@domain`,
       this.state.testText = 'Support: support@devpulse.io, Admin: admin@company.vn, Test: test.email+alias@gmail.com';
     } else if (preset === 'url') {
       this.state.pattern = 'https?:\\/\\/([\\w.-]+)(:[0-9]+)?(\\/[\\w._~:/?#[\\]@!$&\'()*+,;=-]*)?';
-      this.state.testText = 'Truy cập https://github.com/ hoặc http://localhost:5173/api/v1?token=123 va https://devpulse.io';
+      this.state.testText = L('Truy cập https://github.com/ hoặc http://localhost:5173/api/v1?token=123 và https://devpulse.io', 'Visit https://github.com/ or http://localhost:5173/api/v1?token=123 and https://devpulse.io');
     } else if (preset === 'phone') {
       this.state.pattern = '(0[3|5|7|8|9])[0-9]{8}';
       this.state.testText = 'Hotline: 0912345678 hoac 0387654321, sdt ban: 02438888888 (khong match)';
@@ -296,7 +297,7 @@ Khong phai email hop le: user@, @domain.com, test@domain`,
     patternInput.value = this.state.pattern;
     testInput.value = this.state.testText;
     this.runRegexTest();
-    showToast(`Đã nạp mẫu Regex ${preset}`, 'success');
+    showToast(`${L('Đã nạp mẫu Regex', 'Loaded regex preset')} ${preset}`, 'success');
   },
 
   runRegexTest() {
@@ -306,12 +307,12 @@ Khong phai email hop le: user@, @domain.com, test@domain`,
     const countBadge = this.container.querySelector('#match-count-badge');
     const testLenStat = this.container.querySelector('#test-len-stat');
 
-    testLenStat.textContent = `${this.state.testText.length} ký tự`;
+    testLenStat.textContent = `${this.state.testText.length} ${L('ký tự', 'chars')}`;
 
     if (!this.state.pattern) {
       errorBanner.classList.add('hidden');
-      mountList.innerHTML = `<div class="p-4 text-center text-xs text-base-content/40">Nhập biểu thức regex để bắt đầu</div>`;
-      countBadge.textContent = '0 Matches';
+      mountList.innerHTML = `<div class="p-4 text-center text-xs text-base-content/55">${L('Nhập biểu thức regex để bắt đầu', 'Enter a regex to get started')}</div>`;
+      countBadge.textContent = L('0 kết quả', '0 matches');
       return;
     }
 
@@ -329,8 +330,8 @@ Khong phai email hop le: user@, @domain.com, test@domain`,
       errorBanner.classList.remove('hidden');
       errorText.textContent = err.message;
       mountList.innerHTML = `<div class="p-4 text-center text-xs text-error">${escapeHtml(err.message)}</div>`;
-      countBadge.textContent = 'Lỗi cú pháp';
-      countBadge.className = 'badge badge-sm badge-error text-white font-mono text-[10px]';
+      countBadge.textContent = L('Lỗi cú pháp', 'Syntax error');
+      countBadge.className = 'badge badge-sm badge-error text-white font-mono text-[12px]';
       return;
     }
 
@@ -361,13 +362,13 @@ Khong phai email hop le: user@, @domain.com, test@domain`,
       }
     }
 
-    countBadge.textContent = `${matches.length} Matches`;
+    countBadge.textContent = L(`${matches.length} kết quả`, `${matches.length} matches`);
     countBadge.className = matches.length > 0 
-      ? 'badge badge-sm badge-success text-white font-mono text-[10px]' 
-      : 'badge badge-sm badge-ghost font-mono text-[10px]';
+      ? 'badge badge-sm badge-success text-white font-mono text-[12px]' 
+      : 'badge badge-sm badge-ghost font-mono text-[12px]';
 
     if (matches.length === 0) {
-      mountList.innerHTML = `<div class="p-6 text-center text-xs text-base-content/50">Không tìm thấy kết quả phù hợp nào trong văn bản.</div>`;
+      mountList.innerHTML = `<div class="p-6 text-center text-xs text-base-content/65">${L('Không tìm thấy kết quả phù hợp nào trong văn bản.', 'No matches found in the text.')}</div>`;
       return;
     }
 
@@ -377,8 +378,8 @@ Khong phai email hop le: user@, @domain.com, test@domain`,
       html += `
         <div class="p-2.5 rounded-lg bg-base-100 border border-base-content/10 shadow-sm space-y-1.5">
           <div class="flex items-center justify-between">
-            <span class="badge badge-xs badge-primary font-mono text-[10px]">Match #${idx + 1}</span>
-            <span class="text-base-content/40 text-[10px] font-mono">Index: [${m.index}..${m.index + m.full.length}]</span>
+            <span class="badge badge-xs badge-primary font-mono text-[12px]">Match #${idx + 1}</span>
+            <span class="text-base-content/55 text-[12px] font-mono">Index: [${m.index}..${m.index + m.full.length}]</span>
           </div>
           <div class="p-1.5 rounded bg-base-200/60 font-mono text-xs break-all text-primary font-semibold">
             ${escapeHtml(m.full)}
@@ -389,9 +390,9 @@ Khong phai email hop le: user@, @domain.com, test@domain`,
         html += `<div class="space-y-1 pt-1 border-t border-base-content/5">`;
         m.groups.forEach((grp, gIdx) => {
           html += `
-            <div class="flex items-center gap-2 text-[11px] font-mono">
-              <span class="text-base-content/50 w-16 shrink-0">Group $${gIdx + 1}:</span>
-              <span class="text-accent truncate">${grp !== undefined ? escapeHtml(grp) : '<em class="text-base-content/30">undefined</em>'}</span>
+            <div class="flex items-center gap-2 text-xs font-mono">
+              <span class="text-base-content/65 w-16 shrink-0">Group $${gIdx + 1}:</span>
+              <span class="text-accent truncate">${grp !== undefined ? escapeHtml(grp) : '<em class="text-base-content/45">undefined</em>'}</span>
             </div>
           `;
         });
@@ -423,7 +424,7 @@ Khong phai email hop le: user@, @domain.com, test@domain`,
       const replaced = this.state.testText.replace(regex, this.state.replacePattern);
       replaceOutput.textContent = replaced;
     } catch {
-      replaceOutput.textContent = 'Lỗi cú pháp biểu thức regex';
+      replaceOutput.textContent = L('Lỗi cú pháp biểu thức regex', 'Regex syntax error');
     }
   }
 };

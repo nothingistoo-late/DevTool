@@ -68,18 +68,17 @@
 
 ---
 
-### 4. 🌐 Mini REST API & Webhook Client (`#rest-client`)
-- **Postman thu nhỏ ngay trong trình duyệt**:
-  - Hỗ trợ đầy đủ các phương thức HTTP: `GET`, `POST`, `PUT`, `DELETE`, `PATCH`.
-  - Tích hợp sẵn các API công cộng mẫu để test nhanh (*JSONPlaceholder, httpbin, GitHub Zen*).
-- **Bộ cấu hình Request linh hoạt**:
-  - Bảng tham số **Params** tự động đồng bộ 2 chiều với query string của URL.
-  - Bảng tùy chỉnh **Headers** (`Content-Type`, `Authorization: Bearer`...).
-  - Trình soạn thảo **JSON Body** có tính năng Beautify format tự động.
-- **Xem phản hồi chi tiết (Response Inspector)**:
-  - Trực quan hóa mã trạng thái HTTP: `200 OK`, `201 Created`, `400 Bad Request`, `404 Not Found`.
-  - Đo thời gian phản hồi chính xác tính theo mili-giây (**Latency ms**) và dung lượng payload.
-  - Xem Response Body có định dạng JSON và xem toàn bộ Response Headers trả về.
+### 4. 🌐 REST API Client – kiểu Postman (`#rest-client`)
+- **Làm việc như Postman ngay trong trình duyệt**:
+  - Nhiều **tab request** cùng lúc (đánh dấu tab chưa lưu, chuột giữa để đóng), bố cục ngang/dọc có thể kéo giãn.
+  - **Collections**: lưu request (`Ctrl+S`), nhân bản, xóa; auth & biến cấp collection, request chọn *Kế thừa*.
+  - **History**: tự lưu 100 request gần nhất, nhóm theo ngày, mở lại bằng 1 click.
+  - **Environments & Globals**: dùng `{{biến}}` ở URL, params, headers, body, auth; biến động `{{$guid}}`, `{{$timestamp}}`, `{{$randomInt}}`...
+- **Cấu hình request**: đủ method `GET/POST/PUT/PATCH/DELETE/HEAD/OPTIONS`; Params đồng bộ 2 chiều với URL + **Path variables** (`/users/:id`); Headers (có Bulk Edit); Auth **Bearer / Basic / API Key**; Body **raw (JSON/Text/XML/HTML) / form-data (có file) / x-www-form-urlencoded / binary**; timeout, redirect, cookies.
+- **Scripts & Tests** tương thích Postman: `pm.environment.set()`, `pm.test()`, `pm.expect()`, `pm.response.json()`, `pm.request.headers.upsert()`, `await pm.sendRequest()` – ví dụ tự lưu token sau khi login.
+- **Response**: Pretty (JSON tô màu + số dòng) / Raw / Preview (HTML, ảnh), headers, kết quả test, **Console** xem request thực tế đã gửi; copy / tải về.
+- **Import / Export**: dán lệnh **cURL** thẳng vào ô URL (hỗ trợ "Copy as cURL" bash & cmd của Chrome), import/export **Postman Collection v2.1** và **Environment**; xuất code **cURL, fetch, axios, Python, C# HttpClient, PowerShell**.
+- Lưu ý: request chạy bằng `fetch()` của trình duyệt nên API cần bật **CORS** cho origin của DevPulse (hoặc cấu hình CORS proxy trong Cài đặt).
 
 ---
 

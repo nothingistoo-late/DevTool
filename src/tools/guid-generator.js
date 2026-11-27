@@ -1,14 +1,15 @@
 import { Icons } from '../core/icons.js';
+import { L, locale } from '../core/i18n.js';
 import { showToast, escapeHtml } from '../core/toast.js';
 
 export const GuidGeneratorTool = {
   id: 'guid-generator',
-  title: 'GUID / UUID Generator & Inspector',
-  shortTitle: 'GUID Generator',
-  category: 'Generators',
+  get title() { return L('Tạo & kiểm tra GUID / UUID', 'GUID / UUID Generator & Inspector'); },
+  get shortTitle() { return L('Tạo GUID', 'GUID Generator'); },
+  get category() { return L('Trình tạo', 'Generators'); },
   icon: Icons.fingerprint,
-  badge: 'New',
-  description: 'Generate bulk cryptographically secure UUID v4, v7 (time-ordered), or inspect and validate existing GUIDs.',
+  get badge() { return L('Mới', 'New'); },
+  get description() { return L('Tạo hàng loạt UUID v4, v7 (theo thời gian) an toàn mật mã, hoặc phân tích và kiểm tra GUID có sẵn.', 'Generate bulk cryptographically secure UUID v4, v7 (time-ordered), or inspect and validate existing GUIDs.'); },
   tags: ['guid', 'uuid', 'v4', 'v7', 'generator', 'unique', 'identifier', 'rfc9562', 'random'],
 
   state: {
@@ -39,19 +40,19 @@ export const GuidGeneratorTool = {
         <!-- Header Toolbar: Mode Tabs & Actions -->
         <div class="bg-base-100 border border-base-content/10 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0 shadow-sm">
           <div class="tabs tabs-boxed bg-base-300/60 p-0.5 gap-0.5" id="guid-tabs">
-            <button class="tab tab-xs sm:tab-sm tab-active font-medium" data-tab="generator">${Icons.fingerprint} Generator</button>
-            <button class="tab tab-xs sm:tab-sm font-medium" data-tab="inspector">${Icons.search} Inspector & Validator</button>
+            <button class="tab tab-xs sm:tab-sm tab-active font-medium" data-tab="generator">${Icons.fingerprint} ${L('Tạo GUID', 'Generator')}</button>
+            <button class="tab tab-xs sm:tab-sm font-medium" data-tab="inspector">${Icons.search} ${L('Kiểm tra & Phân tích', 'Inspector & Validator')}</button>
           </div>
 
           <div class="flex items-center gap-1.5 ml-auto">
             <button class="btn btn-primary btn-xs sm:btn-sm gap-1.5 font-medium shadow-sm" id="btn-generate-main">
-              ${Icons.refresh} <span>Tạo mới</span>
+              ${Icons.refresh} <span>${L('Tạo mới', 'Generate')}</span>
             </button>
-            <button class="btn btn-ghost btn-xs sm:btn-sm gap-1" id="btn-copy-all" title="Sao chép toàn bộ danh sách">
-              ${Icons.copy} <span class="hidden sm:inline text-xs">Copy Tất cả</span>
+            <button class="btn btn-ghost btn-xs sm:btn-sm gap-1" id="btn-copy-all" title="${L('Sao chép toàn bộ danh sách', 'Copy the whole list')}">
+              ${Icons.copy} <span class="hidden sm:inline text-xs">${L('Copy tất cả', 'Copy all')}</span>
             </button>
-            <button class="btn btn-ghost btn-xs sm:btn-sm gap-1" id="btn-download-guids" title="Tải về file .txt">
-              ${Icons.download} <span class="hidden sm:inline text-xs">Tải .txt</span>
+            <button class="btn btn-ghost btn-xs sm:btn-sm gap-1" id="btn-download-guids" title="${L('Tải về file .txt', 'Download as .txt')}">
+              ${Icons.download} <span class="hidden sm:inline text-xs">${L('Tải .txt', 'Download .txt')}</span>
             </button>
           </div>
         </div>
@@ -61,25 +62,25 @@ export const GuidGeneratorTool = {
           
           <!-- Left Configuration Card -->
           <div class="lg:col-span-4 card bg-base-100 border border-base-content/10 shadow-sm overflow-y-auto p-4 flex flex-col gap-3.5 shrink-0">
-            <div class="font-bold text-xs uppercase tracking-wider text-base-content/50 pb-1 border-b border-base-content/10">
-              Cấu hình GUID / UUID
+            <div class="font-bold text-xs uppercase tracking-wider text-base-content/65 pb-1 border-b border-base-content/10">
+              ${L('Cấu hình GUID / UUID', 'GUID / UUID settings')}
             </div>
 
             <!-- Version Selection -->
             <div>
-              <label class="label p-0 pb-1.5 text-xs font-semibold text-base-content">Phiên bản UUID</label>
+              <label class="label p-0 pb-1.5 text-xs font-semibold text-base-content">${L('Phiên bản UUID', 'UUID version')}</label>
               <div class="grid grid-cols-2 gap-1.5" id="guid-version-group">
                 <button class="btn btn-xs btn-active justify-start font-medium" data-ver="v4">
-                  <span class="badge badge-xs badge-primary font-mono">v4</span> Random (Chuẩn)
+                  <span class="badge badge-xs badge-primary font-mono">v4</span> ${L('Ngẫu nhiên (chuẩn)', 'Random (standard)')}
                 </button>
-                <button class="btn btn-xs btn-ghost justify-start font-medium" data-ver="v7" title="UUID v7 theo thời gian, tối ưu Primary Key DB">
-                  <span class="badge badge-xs badge-accent font-mono">v7</span> Time-ordered
+                <button class="btn btn-xs btn-ghost justify-start font-medium" data-ver="v7" title="${L('UUID v7 theo thời gian, tối ưu Primary Key DB', 'Time-ordered UUID v7, ideal for DB primary keys')}">
+                  <span class="badge badge-xs badge-accent font-mono">v7</span> ${L('Theo thời gian', 'Time-ordered')}
                 </button>
                 <button class="btn btn-xs btn-ghost justify-start font-medium" data-ver="v1">
                   <span class="badge badge-xs badge-neutral font-mono">v1</span> Timestamp
                 </button>
                 <button class="btn btn-xs btn-ghost justify-start font-medium" data-ver="nil">
-                  <span class="badge badge-xs badge-ghost font-mono">nil</span> Empty / Nil
+                  <span class="badge badge-xs badge-ghost font-mono">nil</span> ${L('Rỗng / Nil', 'Empty / Nil')}
                 </button>
               </div>
             </div>
@@ -87,8 +88,8 @@ export const GuidGeneratorTool = {
             <!-- Quantity -->
             <div>
               <label class="label p-0 pb-1.5 flex justify-between text-xs font-semibold text-base-content">
-                <span>Số lượng</span>
-                <span id="quantity-label" class="badge badge-sm badge-ghost font-mono text-[11px]">5</span>
+                <span>${L('Số lượng', 'Quantity')}</span>
+                <span id="quantity-label" class="badge badge-sm badge-ghost font-mono text-xs">5</span>
               </label>
               <div class="join w-full" id="guid-qty-group">
                 <button class="join-item btn btn-xs flex-1" data-qty="1">1</button>
@@ -103,16 +104,16 @@ export const GuidGeneratorTool = {
 
             <!-- Format Options -->
             <div class="space-y-2">
-              <label class="label p-0 text-xs font-semibold text-base-content">Định dạng hiển thị</label>
+              <label class="label p-0 text-xs font-semibold text-base-content">${L('Định dạng hiển thị', 'Display format')}</label>
               
               <!-- Hyphens & Uppercase Toggles -->
               <div class="space-y-1.5 bg-base-200/50 p-2.5 rounded-lg border border-base-content/5">
                 <label class="label cursor-pointer p-0 flex justify-between">
-                  <span class="text-xs">Dấu gạch ngang (Hyphens)</span>
+                  <span class="text-xs">${L('Dấu gạch ngang (-)', 'Hyphens (-)')}</span>
                   <input type="checkbox" id="opt-hyphens" class="checkbox checkbox-xs checkbox-primary" checked />
                 </label>
                 <label class="label cursor-pointer p-0 flex justify-between">
-                  <span class="text-xs">Chữ in hoa (UPPERCASE)</span>
+                  <span class="text-xs">${L('Chữ in hoa', 'Uppercase')}</span>
                   <input type="checkbox" id="opt-uppercase" class="checkbox checkbox-xs checkbox-primary" />
                 </label>
               </div>
@@ -121,29 +122,29 @@ export const GuidGeneratorTool = {
             <!-- Brackets & Quotes -->
             <div class="grid grid-cols-2 gap-2">
               <div>
-                <label class="label p-0 pb-1 text-xs text-base-content/70">Dấu ngoặc</label>
+                <label class="label p-0 pb-1 text-xs text-base-content/80">${L('Dấu ngoặc', 'Brackets')}</label>
                 <select id="select-brackets" class="select select-bordered select-xs w-full text-xs">
-                  <option value="none">Không có</option>
-                  <option value="braces">{...} Ngoặc nhọn</option>
-                  <option value="parentheses">(...) Ngoặc tròn</option>
+                  <option value="none">${L('Không có', 'None')}</option>
+                  <option value="braces">{...} ${L('Ngoặc nhọn', 'Braces')}</option>
+                  <option value="parentheses">(...) ${L('Ngoặc tròn', 'Parentheses')}</option>
                 </select>
               </div>
               <div>
-                <label class="label p-0 pb-1 text-xs text-base-content/70">Dấu nháy</label>
+                <label class="label p-0 pb-1 text-xs text-base-content/80">${L('Dấu nháy', 'Quotes')}</label>
                 <select id="select-quotes" class="select select-bordered select-xs w-full text-xs">
-                  <option value="none">Không có</option>
-                  <option value="double">"..." Nháy kép</option>
-                  <option value="single">'...' Nháy đơn</option>
+                  <option value="none">${L('Không có', 'None')}</option>
+                  <option value="double">"..." ${L('Nháy kép', 'Double')}</option>
+                  <option value="single">'...' ${L('Nháy đơn', 'Single')}</option>
                 </select>
               </div>
             </div>
 
             <!-- Wrapper format (C#, JSON, SQL) -->
             <div>
-              <label class="label p-0 pb-1 text-xs text-base-content/70">Định dạng code xuất bản</label>
+              <label class="label p-0 pb-1 text-xs text-base-content/80">${L('Định dạng code xuất ra', 'Output code format')}</label>
               <select id="select-wrapper" class="select select-bordered select-xs w-full text-xs">
-                <option value="list">Danh sách từng dòng (Mặc định)</option>
-                <option value="json">Mảng JSON ["...", "..."]</option>
+                <option value="list">${L('Danh sách từng dòng (mặc định)', 'One per line (default)')}</option>
+                <option value="json">${L('Mảng JSON', 'JSON array')} ["...", "..."]</option>
                 <option value="csharp">C# Guid.Parse("...")</option>
                 <option value="sql">SQL IN ('...', '...')</option>
               </select>
@@ -154,11 +155,11 @@ export const GuidGeneratorTool = {
           <div class="lg:col-span-8 card bg-base-100 border border-base-content/10 shadow-sm flex flex-col h-full overflow-hidden">
             <div class="px-4 py-2.5 bg-base-200/50 border-b border-base-content/10 flex items-center justify-between shrink-0">
               <div class="flex items-center gap-2">
-                <span class="font-semibold text-xs text-base-content">Danh sách GUID / UUID đã tạo</span>
-                <span id="result-count-badge" class="badge badge-sm badge-ghost font-mono text-[10px]">5 GUIDs</span>
+                <span class="font-semibold text-xs text-base-content">${L('Danh sách GUID / UUID đã tạo', 'Generated GUIDs / UUIDs')}</span>
+                <span id="result-count-badge" class="badge badge-sm badge-ghost font-mono text-[12px]">5 GUIDs</span>
               </div>
-              <div class="text-[11px] text-base-content/50">
-                Click vào từng dòng để sao chép nhanh
+              <div class="text-xs text-base-content/65">
+                ${L('Click vào từng dòng để sao chép nhanh', 'Click a row to copy it')}
               </div>
             </div>
 
@@ -173,8 +174,8 @@ export const GuidGeneratorTool = {
             </div>
 
             <!-- Footer Stats -->
-            <div class="px-3 py-1.5 bg-base-200/50 border-t border-base-content/10 flex items-center justify-between text-[11px] text-base-content/60 shrink-0">
-              <span id="guid-meta-summary">Được tạo bằng thuật toán mã hóa ngẫu nhiên an toàn (Crypto API).</span>
+            <div class="px-3 py-1.5 bg-base-200/50 border-t border-base-content/10 flex items-center justify-between text-xs text-base-content/75 shrink-0">
+              <span id="guid-meta-summary">${L('Được tạo bằng bộ sinh số ngẫu nhiên an toàn mật mã (Crypto API).', 'Generated with a cryptographically secure random generator (Crypto API).')}</span>
               <span class="font-mono">RFC 4122 / RFC 9562</span>
             </div>
           </div>
@@ -183,31 +184,31 @@ export const GuidGeneratorTool = {
         <!-- Tab 2: GUID Inspector & Validator View -->
         <div id="view-inspector" class="card bg-base-100 border border-base-content/10 shadow-sm flex flex-col flex-1 min-h-0 overflow-auto p-4 gap-4 hidden">
           <div>
-            <h2 class="text-sm font-bold text-base-content mb-1">Kiểm tra & Giải mã chi tiết UUID / GUID</h2>
-            <p class="text-xs text-base-content/60">Dán bất kỳ chuỗi UUID nào vào đây để kiểm tra tính hợp lệ và giải mã ngày giờ tạo (cho UUID v1 và UUID v7).</p>
+            <h2 class="text-sm font-bold text-base-content mb-1">${L('Kiểm tra & giải mã chi tiết UUID / GUID', 'Inspect & decode a UUID / GUID')}</h2>
+            <p class="text-xs text-base-content/75">${L('Dán bất kỳ chuỗi UUID nào vào đây để kiểm tra tính hợp lệ và giải mã ngày giờ tạo (cho UUID v1 và UUID v7).', 'Paste any UUID to validate it and decode its creation time (for UUID v1 and v7).')}</p>
           </div>
 
           <div class="flex gap-2">
-            <input type="text" id="inspector-input" placeholder="Dán UUID vào đây (ví dụ: 018e69d7-84a1-79b8-a764-a690e50f3b0c)..." class="input input-bordered input-sm flex-1 font-code text-xs focus:input-primary" spellcheck="false" />
-            <button class="btn btn-primary btn-sm text-xs" id="btn-inspect-trigger">Kiểm tra</button>
+            <input type="text" id="inspector-input" placeholder="${L('Dán UUID vào đây (ví dụ', 'Paste a UUID here (e.g.')}: 018e69d7-84a1-79b8-a764-a690e50f3b0c)..." class="input input-bordered input-sm flex-1 font-code text-xs focus:input-primary" spellcheck="false" />
+            <button class="btn btn-primary btn-sm text-xs" id="btn-inspect-trigger">${L('Kiểm tra', 'Inspect')}</button>
           </div>
 
           <div id="inspector-result-card" class="bg-base-200/50 border border-base-content/10 rounded-xl p-4 space-y-3">
             <div class="flex items-center gap-2">
-              <span class="text-xs font-semibold text-base-content">Trạng thái:</span>
-              <span id="inspect-status-badge" class="badge badge-neutral text-xs">Chưa nhập</span>
+              <span class="text-xs font-semibold text-base-content">${L('Trạng thái', 'Status')}:</span>
+              <span id="inspect-status-badge" class="badge badge-neutral text-xs">${L('Chưa nhập', 'Empty')}</span>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs" id="inspect-details-grid">
               <div class="bg-base-100 p-3 rounded-lg border border-base-content/5">
-                <span class="text-base-content/50 block text-[11px]">Phiên bản (Version)</span>
+                <span class="text-base-content/65 block text-xs">${L('Phiên bản (Version)', 'Version')}</span>
                 <span id="inspect-val-version" class="font-semibold text-base-content font-mono">-</span>
               </div>
               <div class="bg-base-100 p-3 rounded-lg border border-base-content/5">
-                <span class="text-base-content/50 block text-[11px]">Biến thể (Variant)</span>
+                <span class="text-base-content/65 block text-xs">${L('Biến thể (Variant)', 'Variant')}</span>
                 <span id="inspect-val-variant" class="font-semibold text-base-content font-mono">-</span>
               </div>
               <div class="bg-base-100 p-3 rounded-lg border border-base-content/5 md:col-span-2">
-                <span class="text-base-content/50 block text-[11px]">Thời gian khởi tạo (Timestamp trích xuất)</span>
+                <span class="text-base-content/65 block text-xs">${L('Thời gian khởi tạo (trích từ UUID)', 'Creation time (extracted timestamp)')}</span>
                 <span id="inspect-val-timestamp" class="font-semibold text-base-content font-mono">-</span>
               </div>
             </div>
@@ -298,7 +299,7 @@ export const GuidGeneratorTool = {
     // Generate button
     this.container.querySelector('#btn-generate-main').addEventListener('click', () => {
       this.generateGuids();
-      showToast('Đã tạo danh sách GUID mới', 'success');
+      showToast(L('Đã tạo danh sách GUID mới', 'Generated new GUIDs'), 'success');
     });
 
     // Copy all
@@ -475,7 +476,7 @@ export const GuidGeneratorTool = {
       row.className = 'group p-2 rounded-lg bg-base-100 hover:bg-base-200 border border-base-content/5 hover:border-primary/30 flex items-center justify-between gap-2 transition-all cursor-pointer';
       row.innerHTML = `
         <div class="flex items-center gap-2.5 truncate">
-          <span class="text-base-content/30 text-[10px] select-none w-4 text-right">${idx + 1}</span>
+          <span class="text-base-content/45 text-[12px] select-none w-4 text-right">${idx + 1}</span>
           <span class="font-mono text-xs select-all text-base-content">${escapeHtml(guidText)}</span>
         </div>
         <button class="btn btn-ghost btn-xs opacity-0 group-hover:opacity-100 text-xs gap-1 font-normal" data-copy="${escapeHtml(guidText)}">
@@ -485,7 +486,7 @@ export const GuidGeneratorTool = {
 
       row.addEventListener('click', () => {
         navigator.clipboard.writeText(guidText);
-        showToast(`Đã sao chép: ${guidText}`, 'success', 2000);
+        showToast(`${L('Đã sao chép', 'Copied')}: ${guidText}`, 'success', 2000);
       });
 
       mountList.appendChild(row);
@@ -507,7 +508,7 @@ export const GuidGeneratorTool = {
     }
 
     navigator.clipboard.writeText(textToCopy);
-    showToast(`Đã sao chép toàn bộ ${formattedList.length} GUID vào clipboard!`, 'success');
+    showToast(L(`Đã sao chép toàn bộ ${formattedList.length} GUID vào clipboard!`, `Copied all ${formattedList.length} GUIDs to the clipboard!`), 'success');
   },
 
   downloadOutput() {
@@ -527,7 +528,7 @@ export const GuidGeneratorTool = {
     a.download = `guids_${Date.now()}.txt`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast('Đã bắt đầu tải file guids.txt', 'success');
+    showToast(L('Đã bắt đầu tải file guids.txt', 'Downloading guids.txt'), 'success');
   },
 
   // Inspect any UUID string
@@ -543,8 +544,8 @@ export const GuidGeneratorTool = {
 
     if (clean === '00000000-0000-0000-0000-000000000000') {
       badge.className = 'badge badge-success text-white text-xs';
-      badge.textContent = 'Hợp lệ (Nil UUID)';
-      valVersion.textContent = 'Nil (Empty)';
+      badge.textContent = L('Hợp lệ (Nil UUID)', 'Valid (Nil UUID)');
+      valVersion.textContent = L('Nil (rỗng)', 'Nil (Empty)');
       valVariant.textContent = 'Nil';
       valTimestamp.textContent = 'N/A';
       return;
@@ -552,21 +553,21 @@ export const GuidGeneratorTool = {
 
     if (!match) {
       badge.className = 'badge badge-error text-white text-xs';
-      badge.textContent = 'Không hợp lệ (Invalid UUID)';
+      badge.textContent = L('Không hợp lệ', 'Invalid UUID');
       valVersion.textContent = '-';
       valVariant.textContent = '-';
       valTimestamp.textContent = '-';
-      showToast('Chuỗi không phải là UUID chuẩn RFC 4122 / RFC 9562', 'danger');
+      showToast(L('Chuỗi không phải là UUID chuẩn RFC 4122 / RFC 9562', 'Not a valid RFC 4122 / RFC 9562 UUID'), 'danger');
       return;
     }
 
     badge.className = 'badge badge-success text-white text-xs';
-    badge.textContent = 'Hợp lệ (Valid RFC UUID)';
+    badge.textContent = L('Hợp lệ (UUID chuẩn RFC)', 'Valid RFC UUID');
 
     const versionNibble = parseInt(match[1], 16);
-    let versionDesc = `Phiên bản ${versionNibble}`;
-    if (versionNibble === 4) versionDesc += ' (Random - Ngẫu nhiên mã hóa)';
-    else if (versionNibble === 7) versionDesc += ' (Time-ordered - Sắp xếp theo thời gian)';
+    let versionDesc = `${L('Phiên bản', 'Version')} ${versionNibble}`;
+    if (versionNibble === 4) versionDesc += L(' (ngẫu nhiên)', ' (random)');
+    else if (versionNibble === 7) versionDesc += L(' (sắp xếp theo thời gian)', ' (time-ordered)');
     else if (versionNibble === 1) versionDesc += ' (Timestamp + Node MAC)';
 
     valVersion.textContent = versionDesc;
@@ -578,7 +579,7 @@ export const GuidGeneratorTool = {
       const hexMs = clean.replace(/-/g, '').slice(0, 12);
       const ms = parseInt(hexMs, 16);
       const date = new Date(ms);
-      valTimestamp.textContent = `${date.toISOString()} (Giờ địa phương: ${date.toLocaleString('vi-VN')})`;
+      valTimestamp.textContent = `${date.toISOString()} (${L('Giờ địa phương', 'Local time')}: ${date.toLocaleString(locale())})`;
     } else if (versionNibble === 1) {
       const parts = clean.split('-');
       const timeLow = parts[0];
@@ -588,11 +589,11 @@ export const GuidGeneratorTool = {
       const count100ns = BigInt('0x' + hex100ns);
       const unixMs = Number((count100ns - 122192928000000000n) / 10000n);
       const date = new Date(unixMs);
-      valTimestamp.textContent = `${date.toISOString()} (Giờ địa phương: ${date.toLocaleString('vi-VN')})`;
+      valTimestamp.textContent = `${date.toISOString()} (${L('Giờ địa phương', 'Local time')}: ${date.toLocaleString(locale())})`;
     } else {
-      valTimestamp.textContent = 'UUID v4 là số ngẫu nhiên thuần túy, không chứa timestamp.';
+      valTimestamp.textContent = L('UUID v4 là số ngẫu nhiên thuần túy, không chứa timestamp.', 'UUID v4 is purely random and contains no timestamp.');
     }
 
-    showToast('Đã phân tích thông tin UUID thành công!', 'success');
+    showToast(L('Đã phân tích UUID thành công!', 'UUID inspected successfully!'), 'success');
   }
 };

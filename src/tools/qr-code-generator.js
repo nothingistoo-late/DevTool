@@ -1,4 +1,5 @@
 import QRCode from 'qrcode';
+import { L } from '../core/i18n.js';
 import { Icons } from '../core/icons.js';
 import { showToast, escapeHtml } from '../core/toast.js';
 
@@ -9,13 +10,13 @@ const vcardEscape = s => String(s).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').
 
 const TYPES = {
   text: {
-    label: 'Văn bản',
-    fields: [{ key: 'text', label: 'Nội dung', type: 'textarea', placeholder: 'Nhập văn bản bất kỳ...' }],
+    get label() { return L('Văn bản', 'Text'); },
+    fields: [{ key: 'text', get label() { return L('Nội dung', 'Content'); }, type: 'textarea', get placeholder() { return L('Nhập văn bản bất kỳ...', 'Enter any text...'); } }],
     build: f => f.text || '',
   },
   url: {
     label: 'URL',
-    fields: [{ key: 'url', label: 'Đường dẫn', placeholder: 'https://example.com' }],
+    fields: [{ key: 'url', get label() { return L('Đường dẫn', 'Link'); }, placeholder: 'https://example.com' }],
     build: f => {
       const u = (f.url || '').trim();
       if (!u) return '';
@@ -25,10 +26,10 @@ const TYPES = {
   wifi: {
     label: 'Wi-Fi',
     fields: [
-      { key: 'ssid', label: 'Tên mạng (SSID)', placeholder: 'MyWiFi' },
-      { key: 'password', label: 'Mật khẩu', placeholder: '••••••••' },
-      { key: 'enc', label: 'Bảo mật', type: 'select', options: [['WPA', 'WPA / WPA2 / WPA3'], ['WEP', 'WEP'], ['nopass', 'Không mật khẩu']] },
-      { key: 'hidden', label: 'Mạng ẩn (hidden SSID)', type: 'checkbox' },
+      { key: 'ssid', get label() { return L('Tên mạng (SSID)', 'Network name (SSID)'); }, placeholder: 'MyWiFi' },
+      { key: 'password', get label() { return L('Mật khẩu', 'Password'); }, placeholder: '••••••••' },
+      { key: 'enc', get label() { return L('Bảo mật', 'Security'); }, type: 'select', get options() { return [['WPA', 'WPA / WPA2 / WPA3'], ['WEP', 'WEP'], ['nopass', L('Không mật khẩu', 'No password')]]; } },
+      { key: 'hidden', get label() { return L('Mạng ẩn (hidden SSID)', 'Hidden network (SSID)'); }, type: 'checkbox' },
     ],
     build: f => {
       if (!f.ssid) return '';
@@ -42,9 +43,9 @@ const TYPES = {
   email: {
     label: 'Email',
     fields: [
-      { key: 'to', label: 'Người nhận', placeholder: 'name@example.com' },
-      { key: 'subject', label: 'Tiêu đề', placeholder: 'Xin chào' },
-      { key: 'body', label: 'Nội dung', type: 'textarea', placeholder: '...' },
+      { key: 'to', get label() { return L('Người nhận', 'To'); }, placeholder: 'name@example.com' },
+      { key: 'subject', get label() { return L('Tiêu đề', 'Subject'); }, get placeholder() { return L('Xin chào', 'Hello'); } },
+      { key: 'body', get label() { return L('Nội dung', 'Body'); }, type: 'textarea', placeholder: '...' },
     ],
     build: f => {
       if (!f.to) return '';
@@ -55,26 +56,26 @@ const TYPES = {
     },
   },
   phone: {
-    label: 'Điện thoại',
-    fields: [{ key: 'phone', label: 'Số điện thoại', placeholder: '+84901234567' }],
+    get label() { return L('Điện thoại', 'Phone'); },
+    fields: [{ key: 'phone', get label() { return L('Số điện thoại', 'Phone number'); }, placeholder: '+84901234567' }],
     build: f => (f.phone ? `tel:${f.phone.replace(/[^\d+*#]/g, '')}` : ''),
   },
   sms: {
     label: 'SMS',
     fields: [
-      { key: 'phone', label: 'Số điện thoại', placeholder: '+84901234567' },
-      { key: 'message', label: 'Tin nhắn', type: 'textarea', placeholder: '...' },
+      { key: 'phone', get label() { return L('Số điện thoại', 'Phone number'); }, placeholder: '+84901234567' },
+      { key: 'message', get label() { return L('Tin nhắn', 'Message'); }, type: 'textarea', placeholder: '...' },
     ],
     build: f => (f.phone ? `SMSTO:${f.phone.replace(/[^\d+]/g, '')}:${f.message || ''}` : ''),
   },
   vcard: {
-    label: 'Danh thiếp (vCard)',
+    get label() { return L('Danh thiếp (vCard)', 'Contact (vCard)'); },
     fields: [
-      { key: 'first', label: 'Tên', placeholder: 'An', half: true },
-      { key: 'last', label: 'Họ', placeholder: 'Nguyễn', half: true },
-      { key: 'org', label: 'Công ty', placeholder: 'ACME Corp', half: true },
-      { key: 'title', label: 'Chức danh', placeholder: 'Software Engineer', half: true },
-      { key: 'phone', label: 'Điện thoại', placeholder: '+84901234567', half: true },
+      { key: 'first', get label() { return L('Tên', 'First name'); }, placeholder: 'An', half: true },
+      { key: 'last', get label() { return L('Họ', 'Last name'); }, placeholder: 'Nguyễn', half: true },
+      { key: 'org', get label() { return L('Công ty', 'Company'); }, placeholder: 'ACME Corp', half: true },
+      { key: 'title', get label() { return L('Chức danh', 'Job title'); }, placeholder: 'Software Engineer', half: true },
+      { key: 'phone', get label() { return L('Điện thoại', 'Phone'); }, placeholder: '+84901234567', half: true },
       { key: 'email', label: 'Email', placeholder: 'an@example.com', half: true },
       { key: 'url', label: 'Website', placeholder: 'https://example.com' },
     ],
@@ -105,12 +106,12 @@ function hexLuminance(hex) {
 
 export const QrCodeGeneratorTool = {
   id: 'qr-code-generator',
-  title: 'QR Code Generator',
-  shortTitle: 'QR Code',
-  category: 'Generators',
+  get title() { return L('Tạo mã QR', 'QR Code Generator'); },
+  get shortTitle() { return L('Mã QR', 'QR Code'); },
+  get category() { return L('Trình tạo', 'Generators'); },
   icon: Icons.qrCode,
-  badge: 'New',
-  description: 'Create QR codes for text, URLs, Wi-Fi, email, phone, SMS and vCards. Custom colors & error correction, export PNG / SVG.',
+  get badge() { return L('Mới', 'New'); },
+  get description() { return L('Tạo mã QR cho văn bản, URL, Wi-Fi, email, số điện thoại, SMS và vCard. Tùy chỉnh màu & mức sửa lỗi, xuất PNG / SVG.', 'Create QR codes for text, URLs, Wi-Fi, email, phone, SMS and vCards. Custom colors & error correction, export PNG / SVG.'); },
   tags: ['qr', 'qrcode', 'barcode', 'wifi', 'vcard', 'url', 'png', 'svg', 'mã qr'],
 
   state: {
@@ -159,13 +160,13 @@ export const QrCodeGeneratorTool = {
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 min-h-0 overflow-y-auto lg:overflow-hidden">
           <!-- Left: content + options -->
           <div class="lg:col-span-5 card bg-base-100 border border-base-content/10 shadow-sm lg:overflow-y-auto p-4 flex flex-col gap-3.5">
-            <div class="font-bold text-xs uppercase tracking-wider text-base-content/50 pb-1 border-b border-base-content/10">Nội dung</div>
+            <div class="font-bold text-xs uppercase tracking-wider text-base-content/65 pb-1 border-b border-base-content/10">${L('Nội dung', 'Content')}</div>
             <div id="qr-fields" class="grid grid-cols-2 gap-2.5"></div>
 
-            <div class="font-bold text-xs uppercase tracking-wider text-base-content/50 pb-1 border-b border-base-content/10 mt-1">Tùy chọn</div>
+            <div class="font-bold text-xs uppercase tracking-wider text-base-content/65 pb-1 border-b border-base-content/10 mt-1">${L('Tùy chọn', 'Options')}</div>
 
             <div>
-              <label class="label p-0 pb-1.5 text-xs font-semibold">Mức sửa lỗi (Error correction)</label>
+              <label class="label p-0 pb-1.5 text-xs font-semibold">${L('Mức sửa lỗi', 'Error correction')}</label>
               <div class="join w-full" id="qr-ecc-group">
                 ${[['L', '7%'], ['M', '15%'], ['Q', '25%'], ['H', '30%']].map(([v, p]) => `<button class="join-item btn btn-xs flex-1 ${s.ecc === v ? 'btn-active' : ''}" data-ecc="${v}">${v} <span class="opacity-50 font-normal">${p}</span></button>`).join('')}
               </div>
@@ -173,39 +174,39 @@ export const QrCodeGeneratorTool = {
 
             <div>
               <label class="label p-0 pb-1 flex justify-between text-xs font-semibold">
-                <span>Kích thước</span><span id="qr-size-label" class="font-mono text-[11px]">${s.size}px</span>
+                <span>${L('Kích thước', 'Size')}</span><span id="qr-size-label" class="font-mono text-xs">${s.size}px</span>
               </label>
               <input type="range" id="qr-size" min="128" max="1024" step="32" value="${s.size}" class="range range-xs range-primary" />
             </div>
 
             <div>
               <label class="label p-0 pb-1 flex justify-between text-xs font-semibold">
-                <span>Lề (quiet zone)</span><span id="qr-margin-label" class="font-mono text-[11px]">${s.margin} module</span>
+                <span>${L('Lề (quiet zone)', 'Margin (quiet zone)')}</span><span id="qr-margin-label" class="font-mono text-xs">${s.margin} module</span>
               </label>
               <input type="range" id="qr-margin" min="0" max="8" value="${s.margin}" class="range range-xs range-primary" />
             </div>
 
             <div class="grid grid-cols-2 gap-2">
               <div>
-                <label class="label p-0 pb-1 text-xs text-base-content/70">Màu chấm</label>
+                <label class="label p-0 pb-1 text-xs text-base-content/80">${L('Màu chấm', 'Foreground')}</label>
                 <div class="flex gap-1.5 items-center">
                   <input type="color" id="qr-dark" value="${s.dark}" class="w-9 h-8 rounded-md cursor-pointer bg-transparent border border-base-content/20 p-0.5" />
-                  <code id="qr-dark-label" class="text-[11px] font-mono">${s.dark}</code>
+                  <code id="qr-dark-label" class="text-xs font-mono">${s.dark}</code>
                 </div>
               </div>
               <div>
-                <label class="label p-0 pb-1 text-xs text-base-content/70">Màu nền</label>
+                <label class="label p-0 pb-1 text-xs text-base-content/80">${L('Màu nền', 'Background')}</label>
                 <div class="flex gap-1.5 items-center">
                   <input type="color" id="qr-light" value="${s.light}" class="w-9 h-8 rounded-md cursor-pointer bg-transparent border border-base-content/20 p-0.5" />
-                  <code id="qr-light-label" class="text-[11px] font-mono">${s.light}</code>
+                  <code id="qr-light-label" class="text-xs font-mono">${s.light}</code>
                 </div>
               </div>
             </div>
             <label class="label cursor-pointer p-0 flex justify-between">
-              <span class="text-xs">Nền trong suốt</span>
+              <span class="text-xs">${L('Nền trong suốt', 'Transparent background')}</span>
               <input type="checkbox" id="qr-transparent" class="checkbox checkbox-xs checkbox-primary" ${s.transparent ? 'checked' : ''} />
             </label>
-            <div id="qr-color-warning" class="text-warning text-[11px] hidden">⚠ Màu chấm sáng hơn màu nền hoặc tương phản thấp — nhiều máy quét sẽ không đọc được.</div>
+            <div id="qr-color-warning" class="text-warning text-xs hidden">⚠ ${L('Màu chấm sáng hơn màu nền hoặc tương phản thấp — nhiều máy quét sẽ không đọc được.', 'Foreground is lighter than the background or contrast is low — many scanners will fail to read it.')}</div>
           </div>
 
           <!-- Right: preview -->
@@ -216,20 +217,20 @@ export const QrCodeGeneratorTool = {
                 <div class="flex items-center gap-1">
                   <button class="btn btn-primary btn-xs gap-1" id="qr-dl-png">${Icons.download} PNG</button>
                   <button class="btn btn-ghost btn-xs gap-1" id="qr-dl-svg">${Icons.download} SVG</button>
-                  <button class="btn btn-ghost btn-xs gap-1" id="qr-copy-png" title="Copy ảnh PNG vào clipboard">${Icons.copy} Ảnh</button>
-                  <button class="btn btn-ghost btn-xs gap-1" id="qr-copy-svg" title="Copy mã SVG">${Icons.code} SVG</button>
+                  <button class="btn btn-ghost btn-xs gap-1" id="qr-copy-png" title="${L('Copy ảnh PNG vào clipboard', 'Copy PNG image to the clipboard')}">${Icons.copy} ${L('Ảnh', 'Image')}</button>
+                  <button class="btn btn-ghost btn-xs gap-1" id="qr-copy-svg" title="${L('Copy mã SVG', 'Copy SVG markup')}">${Icons.code} SVG</button>
                 </div>
               </div>
               <div class="flex-1 flex items-center justify-center p-4 overflow-auto" style="background-image: conic-gradient(rgba(127,127,127,.12) 25%, transparent 0 50%, rgba(127,127,127,.12) 0 75%, transparent 0); background-size: 16px 16px;">
                 <canvas id="qr-canvas" class="max-w-full h-auto shadow-lg rounded" style="image-rendering: pixelated; max-height: 100%;"></canvas>
-                <div id="qr-empty" class="text-xs text-base-content/50 hidden text-center"></div>
+                <div id="qr-empty" class="text-xs text-base-content/65 hidden text-center"></div>
               </div>
             </div>
 
             <div class="card bg-base-100 border border-base-content/10 shadow-sm shrink-0 overflow-hidden">
               <div class="px-3 py-1.5 bg-base-200/50 border-b border-base-content/10 flex items-center justify-between">
-                <span class="font-semibold text-xs">Payload được mã hóa</span>
-                <span id="qr-payload-len" class="text-[11px] text-base-content/50 font-mono"></span>
+                <span class="font-semibold text-xs">${L('Nội dung được mã hóa', 'Encoded payload')}</span>
+                <span id="qr-payload-len" class="text-xs text-base-content/65 font-mono"></span>
               </div>
               <pre id="qr-payload" class="p-3 text-xs font-code whitespace-pre-wrap break-all max-h-28 overflow-y-auto text-base-content/80"></pre>
             </div>
@@ -249,11 +250,11 @@ export const QrCodeGeneratorTool = {
       const span = f.half ? 'col-span-2 sm:col-span-1' : 'col-span-2';
       const val = values[f.key] ?? '';
       if (f.type === 'textarea') {
-        return `<div class="${span}"><label class="label p-0 pb-1 text-xs text-base-content/70">${f.label}</label>
+        return `<div class="${span}"><label class="label p-0 pb-1 text-xs text-base-content/80">${f.label}</label>
           <textarea data-key="${f.key}" rows="4" class="textarea textarea-bordered textarea-sm w-full text-xs font-code" placeholder="${escapeHtml(f.placeholder || '')}">${escapeHtml(val)}</textarea></div>`;
       }
       if (f.type === 'select') {
-        return `<div class="${span}"><label class="label p-0 pb-1 text-xs text-base-content/70">${f.label}</label>
+        return `<div class="${span}"><label class="label p-0 pb-1 text-xs text-base-content/80">${f.label}</label>
           <select data-key="${f.key}" class="select select-bordered select-sm w-full text-xs">
             ${f.options.map(([v, l]) => `<option value="${v}" ${val === v ? 'selected' : ''}>${l}</option>`).join('')}
           </select></div>`;
@@ -263,7 +264,7 @@ export const QrCodeGeneratorTool = {
           <span class="text-xs">${f.label}</span>
           <input type="checkbox" data-key="${f.key}" class="checkbox checkbox-xs checkbox-primary" ${val ? 'checked' : ''} /></label>`;
       }
-      return `<div class="${span}"><label class="label p-0 pb-1 text-xs text-base-content/70">${f.label}</label>
+      return `<div class="${span}"><label class="label p-0 pb-1 text-xs text-base-content/80">${f.label}</label>
         <input type="text" data-key="${f.key}" value="${escapeHtml(val)}" class="input input-bordered input-sm w-full text-xs font-code" placeholder="${escapeHtml(f.placeholder || '')}" spellcheck="false" autocomplete="off" /></div>`;
     }).join('');
 
@@ -329,7 +330,7 @@ export const QrCodeGeneratorTool = {
       const svg = await this.buildSvg();
       if (!svg) return;
       navigator.clipboard.writeText(svg);
-      showToast('Đã copy mã SVG', 'success');
+      showToast(L('Đã copy mã SVG', 'SVG copied'), 'success');
     });
   },
 
@@ -359,7 +360,7 @@ export const QrCodeGeneratorTool = {
     s.payload = TYPES[s.type].build(s.fields[s.type]);
     $('#qr-payload').textContent = s.payload || '—';
     const bytes = new TextEncoder().encode(s.payload).length;
-    $('#qr-payload-len').textContent = `${Array.from(s.payload).length} ký tự · ${bytes} byte`;
+    $('#qr-payload-len').textContent = `${Array.from(s.payload).length} ${L('ký tự', 'chars')} · ${bytes} ${L('byte', 'bytes')}`;
 
     const lowContrast = !s.transparent && (hexLuminance(s.dark) + 0.05) * 3 > hexLuminance(s.light) + 0.05;
     $('#qr-color-warning').classList.toggle('hidden', !lowContrast);
@@ -371,7 +372,7 @@ export const QrCodeGeneratorTool = {
     if (!s.payload) {
       canvas.classList.add('hidden');
       empty.classList.remove('hidden');
-      empty.textContent = 'Nhập nội dung để tạo mã QR';
+      empty.textContent = L('Nhập nội dung để tạo mã QR', 'Enter content to create a QR code');
       info.innerHTML = '';
       this.ready = false;
       return;
@@ -388,12 +389,12 @@ export const QrCodeGeneratorTool = {
         `${n}×${n} modules`,
         `ECC ${s.ecc}`,
         `Mask ${qr.maskPattern}`,
-      ].map(t => `<span class="badge badge-sm badge-ghost font-mono text-[10px]">${t}</span>`).join('');
+      ].map(t => `<span class="badge badge-sm badge-ghost font-mono text-[12px]">${t}</span>`).join('');
       this.ready = true;
     } catch (err) {
       canvas.classList.add('hidden');
       empty.classList.remove('hidden');
-      empty.innerHTML = `<span class="text-error">${escapeHtml(err.message)}</span><br><span class="text-base-content/50">Thử rút ngắn nội dung hoặc giảm mức sửa lỗi.</span>`;
+      empty.innerHTML = `<span class="text-error">${escapeHtml(err.message)}</span><br><span class="text-base-content/65">${L('Thử rút ngắn nội dung hoặc giảm mức sửa lỗi.', 'Try shortening the content or lowering error correction.')}</span>`;
       info.innerHTML = '';
       this.ready = false;
     }
@@ -405,7 +406,7 @@ export const QrCodeGeneratorTool = {
 
   async buildSvg() {
     if (!this.ready) {
-      showToast('Chưa có mã QR để xuất', 'warning');
+      showToast(L('Chưa có mã QR để xuất', 'No QR code to export'), 'warning');
       return null;
     }
     return QRCode.toString(this.state.payload, { ...this.qrOptions(), type: 'svg' });
@@ -422,12 +423,12 @@ export const QrCodeGeneratorTool = {
 
   downloadPng() {
     if (!this.ready) {
-      showToast('Chưa có mã QR để xuất', 'warning');
+      showToast(L('Chưa có mã QR để xuất', 'No QR code to export'), 'warning');
       return;
     }
     this.container.querySelector('#qr-canvas').toBlob(blob => {
       this.triggerDownload(blob, `${this.fileBase()}.png`);
-      showToast('Đã tải PNG', 'success');
+      showToast(L('Đã tải PNG', 'PNG downloaded'), 'success');
     }, 'image/png');
   },
 
@@ -435,24 +436,24 @@ export const QrCodeGeneratorTool = {
     const svg = await this.buildSvg();
     if (!svg) return;
     this.triggerDownload(new Blob([svg], { type: 'image/svg+xml' }), `${this.fileBase()}.svg`);
-    showToast('Đã tải SVG', 'success');
+    showToast(L('Đã tải SVG', 'SVG downloaded'), 'success');
   },
 
   copyPng() {
     if (!this.ready) {
-      showToast('Chưa có mã QR để copy', 'warning');
+      showToast(L('Chưa có mã QR để copy', 'No QR code to copy'), 'warning');
       return;
     }
     if (!window.ClipboardItem || !navigator.clipboard?.write) {
-      showToast('Trình duyệt không hỗ trợ copy ảnh', 'danger');
+      showToast(L('Trình duyệt không hỗ trợ copy ảnh', 'This browser cannot copy images'), 'danger');
       return;
     }
     this.container.querySelector('#qr-canvas').toBlob(async blob => {
       try {
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-        showToast('Đã copy ảnh QR vào clipboard', 'success');
+        showToast(L('Đã copy ảnh QR vào clipboard', 'QR image copied to the clipboard'), 'success');
       } catch (err) {
-        showToast(`Không copy được ảnh: ${err.message}`, 'danger');
+        showToast(`${L('Không copy được ảnh', 'Could not copy the image')}: ${err.message}`, 'danger');
       }
     }, 'image/png');
   },

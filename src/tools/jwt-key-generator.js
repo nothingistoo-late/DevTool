@@ -1,11 +1,12 @@
 import { Icons } from '../core/icons.js';
 import { showToast, escapeHtml } from '../core/toast.js';
+import { L } from '../core/i18n.js';
 import { JWT_ALGS, generateJwtKey, signJwt } from '../core/jwt-crypto.js';
 
-const GROUPS = [
-  ['HMAC — 1 secret dùng chung', ['HS256', 'HS384', 'HS512']],
-  ['RSA — cặp private / public key', ['RS256', 'RS384', 'RS512', 'PS256', 'PS384', 'PS512']],
-  ['Elliptic Curve — key ngắn hơn RSA', ['ES256', 'ES384', 'ES512']],
+const GROUPS = () => [
+  [L('HMAC — 1 secret dùng chung', 'HMAC — one shared secret'), ['HS256', 'HS384', 'HS512']],
+  [L('RSA — cặp private / public key', 'RSA — private / public key pair'), ['RS256', 'RS384', 'RS512', 'PS256', 'PS384', 'PS512']],
+  [L('Elliptic Curve — key ngắn hơn RSA', 'Elliptic Curve — shorter keys than RSA'), ['ES256', 'ES384', 'ES512']],
   ['EdDSA', ['EdDSA']],
 ];
 
@@ -37,39 +38,39 @@ export const JwtKeyGenerator = {
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 h-full overflow-y-auto lg:overflow-hidden">
         <!-- Config -->
         <div class="lg:col-span-4 card bg-base-100 border border-base-content/10 shadow-sm lg:overflow-y-auto p-4 flex flex-col gap-3.5">
-          <div class="font-bold text-xs uppercase tracking-wider text-base-content/50 pb-1 border-b border-base-content/10">Cấu hình key</div>
+          <div class="font-bold text-xs uppercase tracking-wider text-base-content/65 pb-1 border-b border-base-content/10">${L('Cấu hình key', 'Key settings')}</div>
 
           <div>
-            <label class="label p-0 pb-1.5 text-xs font-semibold">Thuật toán ký (alg)</label>
+            <label class="label p-0 pb-1.5 text-xs font-semibold">${L('Thuật toán ký', 'Signing algorithm')} (alg)</label>
             <select id="kg-alg" class="select select-bordered select-sm w-full text-xs font-mono">
-              ${GROUPS.map(([label, algs]) => `
+              ${GROUPS().map(([label, algs]) => `
                 <optgroup label="${label}">
                   ${algs.map(a => `<option value="${a}" ${s.alg === a ? 'selected' : ''}>${a}</option>`).join('')}
                 </optgroup>`).join('')}
             </select>
-            <p id="kg-alg-desc" class="text-[11px] text-base-content/60 mt-1.5"></p>
+            <p id="kg-alg-desc" class="text-xs text-base-content/75 mt-1.5"></p>
           </div>
 
           <div id="kg-rsa-size-wrap">
-            <label class="label p-0 pb-1.5 text-xs font-semibold">Độ dài RSA key</label>
+            <label class="label p-0 pb-1.5 text-xs font-semibold">${L('Độ dài RSA key', 'RSA key size')}</label>
             <div class="join w-full" id="kg-rsa-size">
               ${[2048, 3072, 4096].map(n => `<button class="join-item btn btn-xs flex-1 ${s.modulusLength === n ? 'btn-active' : ''}" data-size="${n}">${n} bit</button>`).join('')}
             </div>
-            <p class="text-[11px] text-base-content/50 mt-1">2048 là đủ dùng; 4096 sinh chậm hơn vài giây.</p>
+            <p class="text-xs text-base-content/65 mt-1">${L('2048 là đủ dùng; 4096 sinh chậm hơn vài giây.', '2048 is enough; 4096 takes a few seconds longer.')}</p>
           </div>
 
           <div>
             <label class="label p-0 pb-1 text-xs font-semibold">Key ID (kid)</label>
-            <input type="text" id="kg-kid" value="${escapeHtml(s.kid)}" class="input input-bordered input-sm w-full text-xs font-code" placeholder="Để trống = tự tính (JWK thumbprint)" spellcheck="false" />
+            <input type="text" id="kg-kid" value="${escapeHtml(s.kid)}" class="input input-bordered input-sm w-full text-xs font-code" placeholder="${L('Để trống = tự tính (JWK thumbprint)', 'Leave empty = auto (JWK thumbprint)')}" spellcheck="false" />
           </div>
 
-          <button class="btn btn-primary btn-sm gap-1.5" id="kg-generate">${Icons.refresh} Sinh key mới</button>
+          <button class="btn btn-primary btn-sm gap-1.5" id="kg-generate">${Icons.refresh} ${L('Sinh key mới', 'Generate new key')}</button>
 
-          <div class="bg-base-200/50 rounded-lg p-3 border border-base-content/5 text-[11px] text-base-content/70 space-y-1.5">
-            <div class="font-semibold text-base-content">Nên chọn gì?</div>
-            <div><b>HS256</b>: 1 service vừa tạo vừa kiểm tra token. Đơn giản nhất.</div>
-            <div><b>RS256 / ES256</b>: auth server giữ private key để ký, các service khác chỉ cần public key (JWKS) để kiểm tra.</div>
-            <div class="text-base-content/50">Key được sinh ngay trong trình duyệt bằng WebCrypto, không gửi đi đâu.</div>
+          <div class="bg-base-200/50 rounded-lg p-3 border border-base-content/5 text-xs text-base-content/80 space-y-1.5">
+            <div class="font-semibold text-base-content">${L('Nên chọn gì?', 'Which one?')}</div>
+            <div><b>HS256</b>: ${L('1 service vừa tạo vừa kiểm tra token. Đơn giản nhất.', 'one service both issues and verifies tokens. Simplest.')}</div>
+            <div><b>RS256 / ES256</b>: ${L('auth server giữ private key để ký, các service khác chỉ cần public key (JWKS) để kiểm tra.', 'the auth server keeps the private key to sign; other services only need the public key (JWKS) to verify.')}</div>
+            <div class="text-base-content/65">${L('Key được sinh ngay trong trình duyệt bằng WebCrypto, không gửi đi đâu.', 'Keys are generated in your browser with WebCrypto and never sent anywhere.')}</div>
           </div>
         </div>
 
@@ -109,7 +110,7 @@ export const JwtKeyGenerator = {
       const copyBtn = e.target.closest('[data-copy]');
       if (copyBtn) {
         navigator.clipboard.writeText(this.outputs[copyBtn.dataset.copy].value);
-        showToast('Đã sao chép!', 'success', 1200);
+        showToast(L('Đã sao chép!', 'Copied!'), 'success', 1200);
         return;
       }
       const dlBtn = e.target.closest('[data-download]');
@@ -146,7 +147,7 @@ export const JwtKeyGenerator = {
 
     const btn = $('#kg-generate');
     btn.disabled = true;
-    btn.innerHTML = '<span class="loading loading-spinner loading-xs"></span> Đang sinh...';
+    btn.innerHTML = `<span class="loading loading-spinner loading-xs"></span> ${L('Đang sinh...', 'Generating...')}`;
     const runId = (this.runId = (this.runId || 0) + 1);
 
     try {
@@ -166,7 +167,7 @@ export const JwtKeyGenerator = {
     } finally {
       if (runId === this.runId) {
         btn.disabled = false;
-        btn.innerHTML = `${Icons.refresh} Sinh key mới`;
+        btn.innerHTML = `${Icons.refresh} ${L('Sinh key mới', 'Generate new key')}`;
       }
     }
   },
@@ -178,14 +179,14 @@ export const JwtKeyGenerator = {
         <div class="px-3 py-2 ${tone === 'danger' ? 'bg-error/10' : 'bg-base-200/50'} border-b border-base-content/10 flex flex-wrap items-center justify-between gap-2">
           <div class="min-w-0">
             <div class="font-semibold text-xs ${tone === 'danger' ? 'text-error' : ''}">${title}</div>
-            ${hint ? `<div class="text-[11px] text-base-content/50">${hint}</div>` : ''}
+            ${hint ? `<div class="text-xs text-base-content/65">${hint}</div>` : ''}
           </div>
           <div class="flex items-center gap-1 shrink-0">
             <button class="btn btn-ghost btn-xs gap-1" data-copy="${id}">${Icons.copy} Copy</button>
             ${filename ? `<button class="btn btn-ghost btn-xs gap-1" data-download="${id}">${Icons.download} ${escapeHtml(filename)}</button>` : ''}
           </div>
         </div>
-        <pre class="p-3 text-[11px] leading-4 font-code whitespace-pre-wrap break-all bg-base-300/30 max-h-56 overflow-y-auto select-all">${escapeHtml(value)}</pre>
+        <pre class="p-3 text-xs leading-4 font-code whitespace-pre-wrap break-all bg-base-300/30 max-h-56 overflow-y-auto select-all">${escapeHtml(value)}</pre>
       </div>
     `;
   },
@@ -201,9 +202,9 @@ export const JwtKeyGenerator = {
 
     let html = '';
     if (r.symmetric) {
-      html += this.block('secret', 'Secret key', 'Đặt vào biến môi trường, vd: <code>JWT_SECRET=…</code>. Dùng chung cho cả ký và kiểm tra.', r.secret, '', 'danger');
-      html += this.block('hex', 'Secret dạng hex', 'Cùng độ ngẫu nhiên, chỉ khác cách biểu diễn', r.secretHex, '');
-      html += this.block('jwk', 'JWK (kty: oct)', 'Dùng khi thư viện yêu cầu key ở dạng JWK', json(r.jwk), `${slug}-secret.jwk.json`, 'danger');
+      html += this.block('secret', 'Secret key', L('Đặt vào biến môi trường, vd: <code>JWT_SECRET=…</code>. Dùng chung cho cả ký và kiểm tra.', 'Put it in an environment variable, e.g. <code>JWT_SECRET=…</code>. Used for both signing and verifying.'), r.secret, '', 'danger');
+      html += this.block('hex', L('Secret dạng hex', 'Secret as hex'), L('Cùng độ ngẫu nhiên, chỉ khác cách biểu diễn', 'Same randomness, different representation'), r.secretHex, '');
+      html += this.block('jwk', 'JWK (kty: oct)', L('Dùng khi thư viện yêu cầu key ở dạng JWK', 'For libraries that expect a JWK'), json(r.jwk), `${slug}-secret.jwk.json`, 'danger');
     } else {
       html += `
         <div class="flex items-center justify-between gap-2 shrink-0">
@@ -211,14 +212,14 @@ export const JwtKeyGenerator = {
             <button class="join-item btn btn-xs ${s.view === 'pem' ? 'btn-active' : ''}" data-view="pem">PEM</button>
             <button class="join-item btn btn-xs ${s.view === 'jwk' ? 'btn-active' : ''}" data-view="jwk">JWK / JWKS</button>
           </div>
-          <span class="badge badge-sm badge-ghost font-mono text-[10px] truncate">kid: ${escapeHtml(r.kid)}</span>
+          <span class="badge badge-sm badge-ghost font-mono text-[12px] truncate">kid: ${escapeHtml(r.kid)}</span>
         </div>`;
       if (s.view === 'pem') {
-        html += this.block('priv', 'Private key (PKCS#8 PEM)', '🔒 Chỉ server ký token mới được giữ key này', r.privatePem, `${slug}-private.pem`, 'danger');
-        html += this.block('pub', 'Public key (SPKI PEM)', 'Đưa cho các service cần kiểm tra token', r.publicPem, `${slug}-public.pem`);
+        html += this.block('priv', 'Private key (PKCS#8 PEM)', L('🔒 Chỉ server ký token mới được giữ key này', '🔒 Only the token-signing server should hold this key'), r.privatePem, `${slug}-private.pem`, 'danger');
+        html += this.block('pub', 'Public key (SPKI PEM)', L('Đưa cho các service cần kiểm tra token', 'Share with services that verify tokens'), r.publicPem, `${slug}-public.pem`);
       } else {
-        html += this.block('jwks', 'JWKS (public)', 'Nội dung cho endpoint <code>/.well-known/jwks.json</code>', json(r.jwks), 'jwks.json');
-        html += this.block('privjwk', 'Private JWK', '🔒 Giữ bí mật', json(r.privateJwk), `${slug}-private.jwk.json`, 'danger');
+        html += this.block('jwks', 'JWKS (public)', L('Nội dung cho endpoint <code>/.well-known/jwks.json</code>', 'Content for the <code>/.well-known/jwks.json</code> endpoint'), json(r.jwks), 'jwks.json');
+        html += this.block('privjwk', 'Private JWK', L('🔒 Giữ bí mật', '🔒 Keep secret'), json(r.privateJwk), `${slug}-private.jwk.json`, 'danger');
       }
     }
 
@@ -227,15 +228,15 @@ export const JwtKeyGenerator = {
       <div class="card bg-base-100 border border-primary/30 shadow-sm overflow-hidden shrink-0">
         <div class="px-3 py-2 bg-primary/10 border-b border-base-content/10 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div class="font-semibold text-xs">Token mẫu đã ký bằng key này</div>
-            <div class="text-[11px] text-base-content/50">Hết hạn sau 1 giờ — dùng để test API hoặc thử kiểm tra chữ ký</div>
+            <div class="font-semibold text-xs">${L('Token mẫu đã ký bằng key này', 'Sample token signed with this key')}</div>
+            <div class="text-xs text-base-content/65">${L('Hết hạn sau 1 giờ — dùng để test API hoặc thử kiểm tra chữ ký', 'Expires in 1 hour — use it to test APIs or signature verification')}</div>
           </div>
           <div class="flex items-center gap-1">
             <button class="btn btn-ghost btn-xs gap-1" data-copy="token">${Icons.copy} Copy</button>
-            <button class="btn btn-primary btn-xs gap-1" id="kg-open-debugger">Mở trong Debugger →</button>
+            <button class="btn btn-primary btn-xs gap-1" id="kg-open-debugger">${L('Mở trong Debugger', 'Open in Debugger')} →</button>
           </div>
         </div>
-        <pre class="p-3 text-[11px] leading-4 font-code whitespace-pre-wrap break-all bg-base-300/30 max-h-32 overflow-y-auto select-all">${escapeHtml(s.sampleToken)}</pre>
+        <pre class="p-3 text-xs leading-4 font-code whitespace-pre-wrap break-all bg-base-300/30 max-h-32 overflow-y-auto select-all">${escapeHtml(s.sampleToken)}</pre>
       </div>`;
 
     out.innerHTML = html;

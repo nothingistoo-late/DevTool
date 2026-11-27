@@ -1,14 +1,15 @@
 import { Icons } from '../core/icons.js';
+import { L } from '../core/i18n.js';
 import { showToast, escapeHtml } from '../core/toast.js';
 
 export const MockDataGeneratorTool = {
   id: 'mock-data-generator',
-  title: 'Mock Data / Fake Data Generator',
-  shortTitle: 'Mock Data Generator',
-  category: 'Generators',
+  get title() { return L('Tạo dữ liệu giả (Mock Data)', 'Mock Data / Fake Data Generator'); },
+  get shortTitle() { return L('Tạo Mock Data', 'Mock Data Generator'); },
+  get category() { return L('Trình tạo', 'Generators'); },
   icon: Icons.database,
-  badge: 'Popular',
-  description: 'Generate realistic mock data (Vietnamese & English names, emails, addresses, phones, orders) exportable to MySQL, PostgreSQL, SQLite, MongoDB, JSON, and CSV.',
+  get badge() { return L('Phổ biến', 'Popular'); },
+  get description() { return L('Tạo dữ liệu mẫu thực tế (tên Việt & Anh, email, địa chỉ, SĐT, đơn hàng), xuất ra MySQL, PostgreSQL, SQLite, MongoDB, JSON và CSV.', 'Generate realistic mock data (Vietnamese & English names, emails, addresses, phones, orders) exportable to MySQL, PostgreSQL, SQLite, MongoDB, JSON, and CSV.'); },
   tags: ['mock', 'fake', 'data', 'generator', 'faker', 'mysql', 'postgres', 'postgresql', 'mssql', 'sqlserver', 'sql server', 'mongodb', 'sqlite', 'sql', 'csv', 'json', 'test data', 'database'],
 
   state: {
@@ -66,19 +67,19 @@ export const MockDataGeneratorTool = {
           <div class="px-3 py-2 bg-base-200/50 border-b border-base-content/10 flex items-center justify-between shrink-0">
             <div class="flex items-center gap-1.5 font-semibold text-xs text-base-content">
               <span class="text-primary">${Icons.database}</span>
-              <span>Cấu hình Schema & Cột</span>
+              <span>${L('Cấu hình Schema & Cột', 'Schema & Columns')}</span>
             </div>
 
             <!-- Templates Dropdown -->
             <div class="dropdown dropdown-end">
               <div tabindex="0" role="button" class="btn btn-xs btn-outline border-base-content/20 gap-1 font-medium">
-                ${Icons.sparkles} <span>Mẫu Schema</span>
+                ${Icons.sparkles} <span>${L('Mẫu Schema', 'Schema presets')}</span>
               </div>
               <ul tabindex="0" class="dropdown-content z-50 menu p-2 shadow-xl bg-base-100 rounded-box w-60 text-xs border border-base-content/15 space-y-1 mt-1">
-                <li class="menu-title text-[10px] uppercase font-bold text-base-content/50">Chọn mẫu nhanh</li>
-                <li><button class="btn-schema-preset" data-preset="users">👥 Danh sách Người dùng</button></li>
-                <li><button class="btn-schema-preset" data-preset="orders">📦 Đơn hàng E-Commerce</button></li>
-                <li><button class="btn-schema-preset" data-preset="posts">📝 Bài viết Blog / Tin tức</button></li>
+                <li class="menu-title text-[12px] uppercase font-bold text-base-content/65">${L('Chọn mẫu nhanh', 'Quick presets')}</li>
+                <li><button class="btn-schema-preset" data-preset="users">👥 ${L('Danh sách người dùng', 'Users')}</button></li>
+                <li><button class="btn-schema-preset" data-preset="orders">📦 ${L('Đơn hàng E-Commerce', 'E-commerce orders')}</button></li>
+                <li><button class="btn-schema-preset" data-preset="posts">📝 ${L('Bài viết Blog / Tin tức', 'Blog posts / News')}</button></li>
               </ul>
             </div>
           </div>
@@ -87,7 +88,7 @@ export const MockDataGeneratorTool = {
           <div class="p-3 bg-base-200/30 border-b border-base-content/5 space-y-2.5 shrink-0">
             <!-- Quantity row -->
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-semibold text-base-content">Số lượng dòng (Records)</span>
+              <span class="text-xs font-semibold text-base-content">${L('Số lượng dòng', 'Number of records')}</span>
               <div class="join" id="mock-qty-group">
                 <button class="join-item btn btn-xs ${this.state.count === 5 ? 'btn-active' : ''}" data-count="5">5</button>
                 <button class="join-item btn btn-xs ${this.state.count === 10 ? 'btn-active' : ''}" data-count="10">10</button>
@@ -100,10 +101,10 @@ export const MockDataGeneratorTool = {
             <!-- Database / Format Selector Dropdown -->
             <div class="flex items-center justify-between gap-2 pt-1">
               <span class="text-xs font-semibold text-base-content flex items-center gap-1">
-                <span>Định dạng CSDL / Xuất:</span>
+                <span>${L('Định dạng CSDL / Xuất', 'Database / Output format')}:</span>
               </span>
               <select id="select-mock-format" class="select select-bordered select-xs w-56 text-xs font-semibold bg-base-100">
-                <optgroup label="Cơ sở dữ liệu Quan hệ (SQL)">
+                <optgroup label="${L('Cơ sở dữ liệu quan hệ (SQL)', 'Relational databases (SQL)')}">
                   <option value="mysql" ${this.state.format === 'mysql' ? 'selected' : ''}>🐬 MySQL (INSERT INTO \`table\`)</option>
                   <option value="postgres" ${this.state.format === 'postgres' ? 'selected' : ''}>🐘 PostgreSQL (INSERT INTO "table")</option>
                   <option value="mssql" ${this.state.format === 'mssql' ? 'selected' : ''}>🏢 Microsoft SQL Server (T-SQL)</option>
@@ -113,7 +114,7 @@ export const MockDataGeneratorTool = {
                   <option value="mongodb" ${this.state.format === 'mongodb' ? 'selected' : ''}>🍃 MongoDB (db.collection.insertMany)</option>
                   <option value="mongo_jsonl" ${this.state.format === 'mongo_jsonl' ? 'selected' : ''}>🍃 MongoDB (mongoimport JSON Lines)</option>
                 </optgroup>
-                <optgroup label="Định dạng Dữ liệu & Bảng tính">
+                <optgroup label="${L('Định dạng dữ liệu & Bảng tính', 'Data formats & Spreadsheets')}">
                   <option value="json" ${this.state.format === 'json' ? 'selected' : ''}>{} JSON Array ([{...}])</option>
                   <option value="csv" ${this.state.format === 'csv' ? 'selected' : ''}>📊 CSV (Excel / Spreadsheets)</option>
                 </optgroup>
@@ -122,7 +123,7 @@ export const MockDataGeneratorTool = {
 
             <!-- Table / Collection Name Config -->
             <div id="table-config-row" class="flex items-center gap-2 pt-1">
-              <span id="table-config-label" class="text-xs text-base-content/70 shrink-0 font-medium">Tên Bảng (Table):</span>
+              <span id="table-config-label" class="text-xs text-base-content/80 shrink-0 font-medium">${this.state.format.startsWith('mongo') ? L('Tên Collection', 'Collection name') : L('Tên bảng (Table)', 'Table name')}:</span>
               <input type="text" id="mock-table-name" value="${escapeHtml(this.state.tableName)}" class="input input-bordered input-xs flex-1 font-mono text-xs bg-base-100" placeholder="users..." />
             </div>
           </div>
@@ -135,10 +136,10 @@ export const MockDataGeneratorTool = {
           <!-- Add Field & Regenerate Action Bar -->
           <div class="p-3 bg-base-200/50 border-t border-base-content/10 flex items-center justify-between gap-2 shrink-0">
             <button class="btn btn-outline border-base-content/20 btn-xs text-xs gap-1 font-normal" id="btn-add-field">
-              + Thêm cột mới
+              + ${L('Thêm cột mới', 'Add column')}
             </button>
             <button class="btn btn-primary btn-xs text-xs gap-1.5 font-medium shadow-sm" id="btn-generate-mock">
-              ${Icons.refresh} <span>Tạo dữ liệu mới</span>
+              ${Icons.refresh} <span>${L('Tạo dữ liệu mới', 'Generate data')}</span>
             </button>
           </div>
         </div>
@@ -147,15 +148,15 @@ export const MockDataGeneratorTool = {
         <div class="lg:col-span-7 card bg-base-100 border border-base-content/10 shadow-sm flex flex-col h-full overflow-hidden">
           <div class="px-3 py-2 bg-base-200/50 border-b border-base-content/10 flex items-center justify-between shrink-0">
             <div class="flex items-center gap-2">
-              <span class="font-semibold text-xs text-base-content">Kết quả Dữ liệu giả lập</span>
-              <span id="output-meta-badge" class="badge badge-sm badge-ghost font-mono text-[10px]">10 records</span>
+              <span class="font-semibold text-xs text-base-content">${L('Kết quả dữ liệu giả lập', 'Generated mock data')}</span>
+              <span id="output-meta-badge" class="badge badge-sm badge-ghost font-mono text-[12px]">10 records</span>
             </div>
             <div class="flex items-center gap-1.5">
-              <button class="btn btn-ghost btn-xs gap-1" id="btn-copy-mock" title="Sao chép toàn bộ">
+              <button class="btn btn-ghost btn-xs gap-1" id="btn-copy-mock" title="${L('Sao chép toàn bộ', 'Copy all')}">
                 ${Icons.copy} <span class="text-xs">Copy</span>
               </button>
-              <button class="btn btn-ghost btn-xs gap-1" id="btn-download-mock" title="Tải về máy">
-                ${Icons.download} <span class="text-xs">Tải về</span>
+              <button class="btn btn-ghost btn-xs gap-1" id="btn-download-mock" title="${L('Tải về máy', 'Download')}">
+                ${Icons.download} <span class="text-xs">${L('Tải về', 'Download')}</span>
               </button>
             </div>
           </div>
@@ -166,9 +167,9 @@ export const MockDataGeneratorTool = {
           </div>
 
           <!-- Footer Stats -->
-          <div class="px-3 py-1.5 bg-base-200/50 border-t border-base-content/10 flex items-center justify-between text-[11px] text-base-content/60 shrink-0">
+          <div class="px-3 py-1.5 bg-base-200/50 border-t border-base-content/10 flex items-center justify-between text-xs text-base-content/75 shrink-0">
             <span id="mock-size-stat">0 B</span>
-            <span id="mock-engine-stat" class="font-mono text-primary text-[10px]">MySQL Engine</span>
+            <span id="mock-engine-stat" class="font-mono text-primary text-[12px]">MySQL Engine</span>
           </div>
         </div>
       </div>
@@ -182,31 +183,31 @@ export const MockDataGeneratorTool = {
     container.innerHTML = '';
 
     const typeOptions = [
-      { group: 'Định danh', items: [
-        { val: 'id', label: 'ID Tự tăng (1, 2, 3...)' },
-        { val: 'uuid', label: 'UUID v4 ngẫu nhiên' },
-        { val: 'code', label: 'Mã số ngẫu nhiên (6 số)' }
+      { group: L('Định danh', 'Identifiers'), items: [
+        { val: 'id', label: L('ID tự tăng (1, 2, 3...)', 'Auto-increment ID (1, 2, 3...)') },
+        { val: 'uuid', label: L('UUID v4 ngẫu nhiên', 'Random UUID v4') },
+        { val: 'code', label: L('Mã số ngẫu nhiên (6 số)', 'Random 6-digit code') }
       ]},
-      { group: 'Thông tin cá nhân (VN)', items: [
-        { val: 'name_vn', label: 'Họ và tên Việt Nam' },
-        { val: 'phone_vn', label: 'Số điện thoại VN (09x, 03x)' },
-        { val: 'email', label: 'Email thực tế (theo tên)' },
-        { val: 'city_vn', label: 'Tỉnh / Thành phố VN' },
-        { val: 'address_vn', label: 'Địa chỉ nhà VN' }
+      { group: L('Thông tin cá nhân (VN)', 'Personal info (Vietnam)'), items: [
+        { val: 'name_vn', label: L('Họ và tên Việt Nam', 'Vietnamese full name') },
+        { val: 'phone_vn', label: L('Số điện thoại VN (09x, 03x)', 'Vietnamese phone (09x, 03x)') },
+        { val: 'email', label: L('Email thực tế (theo tên)', 'Realistic email (from name)') },
+        { val: 'city_vn', label: L('Tỉnh / Thành phố VN', 'Vietnamese city / province') },
+        { val: 'address_vn', label: L('Địa chỉ nhà VN', 'Vietnamese street address') }
       ]},
-      { group: 'Thông tin Quốc tế (EN)', items: [
-        { val: 'name_en', label: 'Full Name (English)' },
-        { val: 'avatar', label: 'Avatar URL (Hình ảnh)' }
+      { group: L('Thông tin quốc tế (EN)', 'International (EN)'), items: [
+        { val: 'name_en', label: L('Họ tên tiếng Anh', 'Full name (English)') },
+        { val: 'avatar', label: L('Avatar URL (hình ảnh)', 'Avatar URL (image)') }
       ]},
-      { group: 'Kinh doanh & Hệ thống', items: [
-        { val: 'company', label: 'Tên công ty / Doanh nghiệp' },
-        { val: 'role', label: 'Vai trò (admin, developer...)' },
-        { val: 'status', label: 'Trạng thái đơn hàng' },
-        { val: 'price_vnd', label: 'Giá tiền VNĐ (50k - 5tr)' },
-        { val: 'price_usd', label: 'Giá tiền USD ($10 - $999)' },
-        { val: 'product', label: 'Tên sản phẩm công nghệ' },
-        { val: 'boolean', label: 'Đúng / Sai (true / false)' },
-        { val: 'date', label: 'Ngày tháng (ISO YYYY-MM-DD)' }
+      { group: L('Kinh doanh & Hệ thống', 'Business & System'), items: [
+        { val: 'company', label: L('Tên công ty / Doanh nghiệp', 'Company name') },
+        { val: 'role', label: L('Vai trò (admin, developer...)', 'Role (admin, developer...)') },
+        { val: 'status', label: L('Trạng thái đơn hàng', 'Order status') },
+        { val: 'price_vnd', label: L('Giá tiền VNĐ (50k - 5tr)', 'Price in VND (50k - 5M)') },
+        { val: 'price_usd', label: L('Giá tiền USD ($10 - $999)', 'Price in USD ($10 - $999)') },
+        { val: 'product', label: L('Tên sản phẩm công nghệ', 'Tech product name') },
+        { val: 'boolean', label: L('Đúng / Sai (true / false)', 'Boolean (true / false)') },
+        { val: 'date', label: L('Ngày tháng (ISO YYYY-MM-DD)', 'Date (ISO YYYY-MM-DD)') }
       ]}
     ];
 
@@ -224,12 +225,12 @@ export const MockDataGeneratorTool = {
       });
 
       row.innerHTML = `
-        <span class="text-base-content/30 select-none text-[11px] w-4 text-center">${index + 1}</span>
-        <input type="text" class="input input-bordered input-xs flex-1 font-mono text-xs field-name-input" value="${escapeHtml(field.name)}" placeholder="Tên cột..." />
+        <span class="text-base-content/45 select-none text-xs w-4 text-center">${index + 1}</span>
+        <input type="text" class="input input-bordered input-xs flex-1 font-mono text-xs field-name-input" value="${escapeHtml(field.name)}" placeholder="${L('Tên cột...', 'Column name...')}" />
         <select class="select select-bordered select-xs w-48 text-xs field-type-select">
           ${optionsHtml}
         </select>
-        <button class="btn btn-ghost btn-xs btn-square text-error btn-remove-field" title="Xóa cột">
+        <button class="btn btn-ghost btn-xs btn-square text-error btn-remove-field" title="${L('Xóa cột', 'Remove column')}">
           ${Icons.trash}
         </button>
       `;
@@ -246,7 +247,7 @@ export const MockDataGeneratorTool = {
 
       row.querySelector('.btn-remove-field').addEventListener('click', () => {
         if (this.state.fields.length <= 1) {
-          showToast('Cần ít nhất 1 cột trong schema', 'warning');
+          showToast(L('Cần ít nhất 1 cột trong schema', 'The schema needs at least one column'), 'warning');
           return;
         }
         this.state.fields.splice(index, 1);
@@ -278,10 +279,10 @@ export const MockDataGeneratorTool = {
       const fmt = this.state.format;
       if (['mysql', 'postgres', 'sqlite', 'mssql'].includes(fmt)) {
         tableConfigRow.classList.remove('hidden');
-        tableConfigLabel.textContent = 'Tên Bảng (Table):';
+        tableConfigLabel.textContent = `${L('Tên bảng (Table)', 'Table name')}:`;
       } else if (['mongodb', 'mongo_jsonl'].includes(fmt)) {
         tableConfigRow.classList.remove('hidden');
-        tableConfigLabel.textContent = 'Tên Collection:';
+        tableConfigLabel.textContent = `${L('Tên Collection', 'Collection name')}:`;
       } else {
         tableConfigRow.classList.add('hidden');
       }
@@ -314,14 +315,14 @@ export const MockDataGeneratorTool = {
     // Regenerate button
     this.container.querySelector('#btn-generate-mock').addEventListener('click', () => {
       this.generateData();
-      showToast('Đã sinh dữ liệu mới', 'success');
+      showToast(L('Đã sinh dữ liệu mới', 'New data generated'), 'success');
     });
 
     // Copy button
     this.container.querySelector('#btn-copy-mock').addEventListener('click', () => {
       if (!this.state.generatedOutput) return;
       navigator.clipboard.writeText(this.state.generatedOutput);
-      showToast('Đã sao chép dữ liệu vào clipboard!', 'success');
+      showToast(L('Đã sao chép dữ liệu vào clipboard!', 'Data copied to the clipboard!'), 'success');
     });
 
     // Download button
@@ -374,7 +375,7 @@ export const MockDataGeneratorTool = {
     this.container.querySelector('#mock-table-name').value = this.state.tableName;
     this.renderFieldRows();
     this.generateData();
-    showToast(`Đã nạp mẫu Schema: ${preset}`, 'success');
+    showToast(`${L('Đã nạp mẫu Schema', 'Schema preset loaded')}: ${preset}`, 'success');
   },
 
   generateData() {
@@ -463,35 +464,35 @@ export const MockDataGeneratorTool = {
     if (fmt === 'mysql') {
       result = this.generateMySqlInsert();
       engineStat.textContent = '🐬 MySQL Engine';
-      metaBadge.textContent = `${this.state.rawItems.length} records (MySQL)`;
+      metaBadge.textContent = `${this.state.rawItems.length} ${L('bản ghi', 'records')} (MySQL)`;
     } else if (fmt === 'postgres') {
       result = this.generatePostgreSqlInsert();
       engineStat.textContent = '🐘 PostgreSQL Engine';
-      metaBadge.textContent = `${this.state.rawItems.length} records (PostgreSQL)`;
+      metaBadge.textContent = `${this.state.rawItems.length} ${L('bản ghi', 'records')} (PostgreSQL)`;
     } else if (fmt === 'mssql') {
       result = this.generateMsSqlInsert();
       engineStat.textContent = '🏢 MS SQL Server (T-SQL)';
-      metaBadge.textContent = `${this.state.rawItems.length} records (SQL Server)`;
+      metaBadge.textContent = `${this.state.rawItems.length} ${L('bản ghi', 'records')} (SQL Server)`;
     } else if (fmt === 'sqlite') {
       result = this.generateSqliteInsert();
       engineStat.textContent = '🪶 SQLite Engine';
-      metaBadge.textContent = `${this.state.rawItems.length} records (SQLite)`;
+      metaBadge.textContent = `${this.state.rawItems.length} ${L('bản ghi', 'records')} (SQLite)`;
     } else if (fmt === 'mongodb') {
       result = this.generateMongoDbScript();
       engineStat.textContent = '🍃 MongoDB insertMany()';
-      metaBadge.textContent = `${this.state.rawItems.length} documents (MongoDB)`;
+      metaBadge.textContent = `${this.state.rawItems.length} ${L('document', 'documents')} (MongoDB)`;
     } else if (fmt === 'mongo_jsonl') {
       result = this.generateMongoJsonl();
       engineStat.textContent = '🍃 mongoimport JSONL';
-      metaBadge.textContent = `${this.state.rawItems.length} lines (JSONL)`;
+      metaBadge.textContent = `${this.state.rawItems.length} ${L('dòng', 'lines')} (JSONL)`;
     } else if (fmt === 'json') {
       result = JSON.stringify(this.state.rawItems, null, 2);
       engineStat.textContent = '{} Standard JSON';
-      metaBadge.textContent = `${this.state.rawItems.length} objects (JSON)`;
+      metaBadge.textContent = `${this.state.rawItems.length} ${L('object', 'objects')} (JSON)`;
     } else if (fmt === 'csv') {
       result = this.generateCsv();
       engineStat.textContent = '📊 CSV / Spreadsheets';
-      metaBadge.textContent = `${this.state.rawItems.length} rows (CSV)`;
+      metaBadge.textContent = `${this.state.rawItems.length} ${L('dòng', 'rows')} (CSV)`;
     }
 
     this.state.generatedOutput = result;
@@ -556,7 +557,7 @@ export const MockDataGeneratorTool = {
     const table = this.state.tableName || 'users';
 
     let sql = `-- Microsoft SQL Server (T-SQL) INSERT script generated by DevPulse\n`;
-    sql += `-- Gợi ý: Nếu bảng dùng IDENTITY cho cột ID, hãy chạy: SET IDENTITY_INSERT [${table}] ON;\n`;
+    sql += L(`-- Gợi ý: Nếu bảng dùng IDENTITY cho cột ID, hãy chạy: SET IDENTITY_INSERT [${table}] ON;\n`, `-- Tip: if the table uses IDENTITY for the ID column, run: SET IDENTITY_INSERT [${table}] ON;\n`);
     sql += `INSERT INTO [${table}] ([${columns.join('], [')}])\nVALUES\n`;
 
     const valueRows = this.state.rawItems.map(item => {
@@ -664,7 +665,7 @@ export const MockDataGeneratorTool = {
     a.download = `mock_${this.state.tableName}_${Date.now()}.${ext}`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast(`Đã tải về file mock.${ext}`, 'success');
+    showToast(`${L('Đã tải về file', 'Downloaded')} mock.${ext}`, 'success');
   },
 
   pickRandom(arr) {

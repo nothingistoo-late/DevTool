@@ -1,4 +1,5 @@
 import { Icons } from '../core/icons.js';
+import { L, locale } from '../core/i18n.js';
 import { showToast, escapeHtml } from '../core/toast.js';
 
 const CHARSETS = {
@@ -42,41 +43,41 @@ function bytesToBase64(bytes, urlSafe = false) {
 }
 
 function strengthOf(bits) {
-  if (bits < 40) return { label: 'Rất yếu', cls: 'progress-error', badge: 'badge-error', pct: Math.max(5, bits / 128 * 100) };
-  if (bits < 60) return { label: 'Yếu', cls: 'progress-warning', badge: 'badge-warning', pct: bits / 128 * 100 };
-  if (bits < 80) return { label: 'Khá', cls: 'progress-info', badge: 'badge-info', pct: bits / 128 * 100 };
-  if (bits < 128) return { label: 'Mạnh', cls: 'progress-success', badge: 'badge-success', pct: bits / 128 * 100 };
-  return { label: 'Rất mạnh', cls: 'progress-success', badge: 'badge-success', pct: 100 };
+  if (bits < 40) return { label: L('Rất yếu', 'Very weak'), cls: 'progress-error', badge: 'badge-error', pct: Math.max(5, bits / 128 * 100) };
+  if (bits < 60) return { label: L('Yếu', 'Weak'), cls: 'progress-warning', badge: 'badge-warning', pct: bits / 128 * 100 };
+  if (bits < 80) return { label: L('Khá', 'Fair'), cls: 'progress-info', badge: 'badge-info', pct: bits / 128 * 100 };
+  if (bits < 128) return { label: L('Mạnh', 'Strong'), cls: 'progress-success', badge: 'badge-success', pct: bits / 128 * 100 };
+  return { label: L('Rất mạnh', 'Very strong'), cls: 'progress-success', badge: 'badge-success', pct: 100 };
 }
 
 // Offline brute-force estimate at 1e10 guesses/second (average case: half the keyspace)
 function crackTime(bits) {
   const seconds = Math.pow(2, bits - 1) / 1e10;
-  if (!isFinite(seconds) || seconds > 1e18 * 3.15e7) return 'hơn vũ trụ tồn tại';
-  if (seconds < 1) return 'tức thì';
+  if (!isFinite(seconds) || seconds > 1e18 * 3.15e7) return L('hơn tuổi vũ trụ', 'longer than the age of the universe');
+  if (seconds < 1) return L('tức thì', 'instant');
   const units = [
-    ['năm', 31557600], ['ngày', 86400], ['giờ', 3600], ['phút', 60], ['giây', 1],
+    [L('năm', 'years'), 31557600], [L('ngày', 'days'), 86400], [L('giờ', 'hours'), 3600], [L('phút', 'minutes'), 60], [L('giây', 'seconds'), 1],
   ];
   for (const [name, secs] of units) {
     if (seconds >= secs) {
       const v = seconds / secs;
-      if (name === 'năm' && v >= 1e6) {
-        return `~${v.toExponential(1).replace('e+', ' × 10^')} năm`;
+      if (secs === 31557600 && v >= 1e6) {
+        return `~${v.toExponential(1).replace('e+', ' × 10^')} ${name}`;
       }
-      return `~${v < 10 ? v.toFixed(1) : Math.round(v).toLocaleString('vi-VN')} ${name}`;
+      return `~${v < 10 ? v.toFixed(1) : Math.round(v).toLocaleString(locale())} ${name}`;
     }
   }
-  return 'tức thì';
+  return L('tức thì', 'instant');
 }
 
 export const PasswordGeneratorTool = {
   id: 'password-generator',
-  title: 'Password & Secret Key Generator',
-  shortTitle: 'Password Generator',
-  category: 'Generators',
+  get title() { return L('Tạo mật khẩu & Secret Key', 'Password & Secret Key Generator'); },
+  get shortTitle() { return L('Tạo mật khẩu', 'Password Generator'); },
+  get category() { return L('Trình tạo', 'Generators'); },
   icon: Icons.lock,
-  badge: 'New',
-  description: 'Generate cryptographically secure passwords, API keys and secrets (hex / base64) with entropy & strength analysis.',
+  get badge() { return L('Mới', 'New'); },
+  get description() { return L('Tạo mật khẩu, API key và secret (hex / base64) an toàn mật mã, kèm phân tích entropy & độ mạnh.', 'Generate cryptographically secure passwords, API keys and secrets (hex / base64) with entropy & strength analysis.'); },
   tags: ['password', 'secret', 'key', 'api key', 'token', 'random', 'entropy', 'strength', 'mật khẩu', 'generator'],
 
   state: {
@@ -111,15 +112,15 @@ export const PasswordGeneratorTool = {
       <div class="flex flex-col h-full gap-3 overflow-hidden">
         <div class="bg-base-100 border border-base-content/10 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0 shadow-sm">
           <div class="tabs tabs-boxed bg-base-300/60 p-0.5 gap-0.5" id="pw-tabs">
-            <button class="tab tab-xs sm:tab-sm font-medium ${s.mode === 'password' ? 'tab-active' : ''}" data-mode="password">${Icons.lock} Password</button>
+            <button class="tab tab-xs sm:tab-sm font-medium ${s.mode === 'password' ? 'tab-active' : ''}" data-mode="password">${Icons.lock} ${L('Mật khẩu', 'Password')}</button>
             <button class="tab tab-xs sm:tab-sm font-medium ${s.mode === 'secret' ? 'tab-active' : ''}" data-mode="secret">${Icons.key} Secret / API Key</button>
           </div>
           <div class="flex items-center gap-1.5 ml-auto">
             <button class="btn btn-primary btn-xs sm:btn-sm gap-1.5 font-medium shadow-sm" id="pw-generate">
-              ${Icons.refresh} <span>Tạo mới</span>
+              ${Icons.refresh} <span>${L('Tạo mới', 'Generate')}</span>
             </button>
             <button class="btn btn-ghost btn-xs sm:btn-sm gap-1" id="pw-copy-all">
-              ${Icons.copy} <span class="hidden sm:inline text-xs">Copy Tất cả</span>
+              ${Icons.copy} <span class="hidden sm:inline text-xs">${L('Copy tất cả', 'Copy all')}</span>
             </button>
           </div>
         </div>
@@ -127,12 +128,12 @@ export const PasswordGeneratorTool = {
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 min-h-0 overflow-y-auto lg:overflow-hidden">
           <!-- Config -->
           <div class="lg:col-span-4 card bg-base-100 border border-base-content/10 shadow-sm lg:overflow-y-auto p-4 flex flex-col gap-3.5">
-            <div class="font-bold text-xs uppercase tracking-wider text-base-content/50 pb-1 border-b border-base-content/10">Cấu hình</div>
+            <div class="font-bold text-xs uppercase tracking-wider text-base-content/65 pb-1 border-b border-base-content/10">${L('Cấu hình', 'Settings')}</div>
 
             <div id="pw-config-password" class="flex flex-col gap-3.5 ${s.mode === 'password' ? '' : 'hidden'}">
               <div>
                 <label class="label p-0 pb-1.5 flex justify-between text-xs font-semibold">
-                  <span>Độ dài</span>
+                  <span>${L('Độ dài', 'Length')}</span>
                   <input type="number" id="pw-length-num" min="4" max="256" value="${s.length}" class="input input-bordered input-xs w-16 font-mono text-right" />
                 </label>
                 <input type="range" id="pw-length" min="4" max="128" value="${Math.min(s.length, 128)}" class="range range-xs range-primary" />
@@ -140,10 +141,10 @@ export const PasswordGeneratorTool = {
 
               <div class="space-y-1.5 bg-base-200/50 p-2.5 rounded-lg border border-base-content/5">
                 ${[
-                  ['upper', 'Chữ hoa (A-Z)'],
-                  ['lower', 'Chữ thường (a-z)'],
-                  ['digits', 'Chữ số (0-9)'],
-                  ['symbols', 'Ký tự đặc biệt'],
+                  ['upper', L('Chữ hoa (A-Z)', 'Uppercase (A-Z)')],
+                  ['lower', L('Chữ thường (a-z)', 'Lowercase (a-z)')],
+                  ['digits', L('Chữ số (0-9)', 'Digits (0-9)')],
+                  ['symbols', L('Ký tự đặc biệt', 'Symbols')],
                 ].map(([k, label]) => `
                   <label class="label cursor-pointer p-0 flex justify-between">
                     <span class="text-xs">${label}</span>
@@ -152,17 +153,17 @@ export const PasswordGeneratorTool = {
               </div>
 
               <div>
-                <label class="label p-0 pb-1 text-xs text-base-content/70">Tập ký tự đặc biệt</label>
+                <label class="label p-0 pb-1 text-xs text-base-content/80">${L('Tập ký tự đặc biệt', 'Symbol set')}</label>
                 <input type="text" id="pw-custom-symbols" value="${escapeHtml(s.customSymbols)}" class="input input-bordered input-xs w-full font-code" spellcheck="false" />
               </div>
 
               <div class="space-y-1.5 bg-base-200/50 p-2.5 rounded-lg border border-base-content/5">
                 <label class="label cursor-pointer p-0 flex justify-between">
-                  <span class="text-xs">Loại ký tự dễ nhầm (I l 1 O 0 o)</span>
+                  <span class="text-xs">${L('Loại ký tự dễ nhầm', 'Exclude look-alikes')} (I l 1 O 0 o)</span>
                   <input type="checkbox" data-opt="excludeAmbiguous" class="checkbox checkbox-xs checkbox-primary" ${s.excludeAmbiguous ? 'checked' : ''} />
                 </label>
                 <label class="label cursor-pointer p-0 flex justify-between">
-                  <span class="text-xs">Bắt buộc có mỗi loại ≥ 1 ký tự</span>
+                  <span class="text-xs">${L('Bắt buộc có mỗi loại ≥ 1 ký tự', 'At least one of each selected type')}</span>
                   <input type="checkbox" data-opt="requireEach" class="checkbox checkbox-xs checkbox-primary" ${s.requireEach ? 'checked' : ''} />
                 </label>
               </div>
@@ -170,26 +171,26 @@ export const PasswordGeneratorTool = {
 
             <div id="pw-config-secret" class="flex flex-col gap-3.5 ${s.mode === 'secret' ? '' : 'hidden'}">
               <div>
-                <label class="label p-0 pb-1.5 text-xs font-semibold">Số byte ngẫu nhiên</label>
+                <label class="label p-0 pb-1.5 text-xs font-semibold">${L('Số byte ngẫu nhiên', 'Random bytes')}</label>
                 <div class="join w-full" id="pw-bytes-group">
                   ${[16, 24, 32, 48, 64].map(n => `<button class="join-item btn btn-xs flex-1 ${s.secretBytes === n ? 'btn-active' : ''}" data-bytes="${n}">${n}</button>`).join('')}
                 </div>
-                <p class="text-[11px] text-base-content/50 mt-1">32 byte = 256 bit — đủ cho HMAC-SHA256 / JWT HS256.</p>
+                <p class="text-xs text-base-content/65 mt-1">${L('32 byte = 256 bit — đủ cho HMAC-SHA256 / JWT HS256.', '32 bytes = 256 bits — enough for HMAC-SHA256 / JWT HS256.')}</p>
               </div>
               <div>
-                <label class="label p-0 pb-1.5 text-xs font-semibold">Định dạng</label>
+                <label class="label p-0 pb-1.5 text-xs font-semibold">${L('Định dạng', 'Format')}</label>
                 <div class="join w-full" id="pw-format-group">
                   ${[['hex', 'Hex'], ['base64', 'Base64'], ['base64url', 'Base64URL']].map(([v, l]) => `<button class="join-item btn btn-xs flex-1 ${s.secretFormat === v ? 'btn-active' : ''}" data-format="${v}">${l}</button>`).join('')}
                 </div>
               </div>
               <div>
-                <label class="label p-0 pb-1 text-xs text-base-content/70">Tiền tố (tùy chọn, vd: sk_live_)</label>
+                <label class="label p-0 pb-1 text-xs text-base-content/80">${L('Tiền tố (tùy chọn, vd: sk_live_)', 'Prefix (optional, e.g. sk_live_)')}</label>
                 <input type="text" id="pw-prefix" value="${escapeHtml(s.secretPrefix)}" class="input input-bordered input-xs w-full font-code" spellcheck="false" placeholder="sk_" />
               </div>
             </div>
 
             <div>
-              <label class="label p-0 pb-1.5 text-xs font-semibold">Số lượng</label>
+              <label class="label p-0 pb-1.5 text-xs font-semibold">${L('Số lượng', 'Quantity')}</label>
               <div class="join w-full" id="pw-qty-group">
                 ${[1, 5, 10, 25, 50].map(n => `<button class="join-item btn btn-xs flex-1 ${s.quantity === n ? 'btn-active' : ''}" data-qty="${n}">${n}</button>`).join('')}
               </div>
@@ -201,11 +202,11 @@ export const PasswordGeneratorTool = {
                 <span id="pw-entropy" class="font-mono">–</span>
               </div>
               <progress id="pw-strength-bar" class="progress w-full h-1.5" value="0" max="100"></progress>
-              <div class="flex justify-between items-center text-[11px] text-base-content/60">
+              <div class="flex justify-between items-center text-xs text-base-content/75">
                 <span id="pw-strength-label">–</span>
                 <span id="pw-crack">–</span>
               </div>
-              <p class="text-[10px] text-base-content/40">Ước tính brute-force offline ở 10 tỷ lần thử/giây.</p>
+              <p class="text-[12px] text-base-content/55">${L('Ước tính brute-force offline ở 10 tỷ lần thử/giây.', 'Offline brute-force estimate at 10 billion guesses/second.')}</p>
             </div>
           </div>
 
@@ -213,21 +214,21 @@ export const PasswordGeneratorTool = {
           <div class="lg:col-span-8 flex flex-col gap-3 min-h-0">
             <div class="card bg-base-100 border border-base-content/10 shadow-sm flex flex-col flex-1 min-h-[240px] overflow-hidden">
               <div class="px-3 py-2 bg-base-200/50 border-b border-base-content/10 flex items-center justify-between shrink-0">
-                <span class="font-semibold text-xs">Kết quả</span>
-                <span class="text-[11px] text-base-content/50">Sinh bằng <code class="font-mono">crypto.getRandomValues</code> — không rời khỏi trình duyệt</span>
+                <span class="font-semibold text-xs">${L('Kết quả', 'Results')}</span>
+                <span class="text-xs text-base-content/65">${L('Sinh bằng', 'Generated with')} <code class="font-mono">crypto.getRandomValues</code> — ${L('không rời khỏi trình duyệt', 'never leaves your browser')}</span>
               </div>
               <div id="pw-results" class="flex-1 overflow-y-auto p-2 space-y-1"></div>
             </div>
 
             <div class="card bg-base-100 border border-base-content/10 shadow-sm p-3 shrink-0">
               <div class="flex items-center gap-2 mb-2">
-                <span class="font-semibold text-xs">Kiểm tra độ mạnh mật khẩu có sẵn</span>
+                <span class="font-semibold text-xs">${L('Kiểm tra độ mạnh mật khẩu có sẵn', 'Check an existing password')}</span>
               </div>
               <div class="join w-full">
-                <input type="password" id="pw-check-input" class="input input-bordered input-sm join-item w-full font-code text-xs" placeholder="Nhập mật khẩu để đánh giá..." autocomplete="off" spellcheck="false" />
-                <button class="btn btn-sm join-item" id="pw-check-toggle" title="Hiện / ẩn">${Icons.eye}</button>
+                <input type="password" id="pw-check-input" class="input input-bordered input-sm join-item w-full font-code text-xs" placeholder="${L('Nhập mật khẩu để đánh giá...', 'Enter a password to rate...')}" autocomplete="off" spellcheck="false" />
+                <button class="btn btn-sm join-item" id="pw-check-toggle" title="${L('Hiện / ẩn', 'Show / hide')}">${Icons.eye}</button>
               </div>
-              <div id="pw-check-result" class="text-[11px] text-base-content/60 mt-2">Đánh giá dựa trên độ dài và các nhóm ký tự xuất hiện; chỉ chạy cục bộ.</div>
+              <div id="pw-check-result" class="text-xs text-base-content/75 mt-2">${L('Đánh giá dựa trên độ dài và các nhóm ký tự xuất hiện; chỉ chạy cục bộ.', 'Rated by length and character groups used; runs locally only.')}</div>
             </div>
           </div>
         </div>
@@ -296,7 +297,7 @@ export const PasswordGeneratorTool = {
     $('#pw-copy-all').addEventListener('click', () => {
       if (!s.results.length) return;
       navigator.clipboard.writeText(s.results.join('\n'));
-      showToast(`Đã sao chép ${s.results.length} kết quả`, 'success');
+      showToast(L(`Đã sao chép ${s.results.length} kết quả`, `Copied ${s.results.length} results`), 'success');
     });
 
     $('#pw-results').addEventListener('click', e => {
@@ -304,7 +305,7 @@ export const PasswordGeneratorTool = {
       if (!btn) return;
       const val = s.results[parseInt(btn.dataset.copyIdx, 10)];
       navigator.clipboard.writeText(val);
-      showToast('Đã sao chép!', 'success', 1200);
+      showToast(L('Đã sao chép!', 'Copied!'), 'success', 1200);
     });
 
     const checkInput = $('#pw-check-input');
@@ -360,7 +361,7 @@ export const PasswordGeneratorTool = {
     if (s.mode === 'password') {
       const pools = this.buildPools();
       if (!pools.length) {
-        this.renderResults('Hãy chọn ít nhất một nhóm ký tự.');
+        this.renderResults(L('Hãy chọn ít nhất một nhóm ký tự.', 'Select at least one character group.'));
         this.updateStrength(0);
         return;
       }
@@ -384,18 +385,18 @@ export const PasswordGeneratorTool = {
     bar.value = bits ? st.pct : 0;
     bar.className = `progress w-full h-1.5 ${st.cls}`;
     $('#pw-strength-label').innerHTML = bits ? `<span class="badge badge-xs ${st.badge}">${st.label}</span>` : '–';
-    $('#pw-crack').textContent = bits ? `Thời gian bẻ: ${crackTime(bits)}` : '–';
+    $('#pw-crack').textContent = bits ? `${L('Thời gian bẻ', 'Time to crack')}: ${crackTime(bits)}` : '–';
   },
 
   renderResults(emptyMsg) {
     const el = this.container.querySelector('#pw-results');
     if (emptyMsg || !this.state.results.length) {
-      el.innerHTML = `<div class="p-6 text-center text-xs text-base-content/50">${escapeHtml(emptyMsg || 'Chưa có kết quả')}</div>`;
+      el.innerHTML = `<div class="p-6 text-center text-xs text-base-content/65">${escapeHtml(emptyMsg || L('Chưa có kết quả', 'No results yet'))}</div>`;
       return;
     }
     el.innerHTML = this.state.results.map((r, i) => `
       <div class="group flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-base-200 transition-colors">
-        <span class="text-[10px] text-base-content/30 font-mono w-5 text-right shrink-0">${i + 1}</span>
+        <span class="text-[12px] text-base-content/45 font-mono w-5 text-right shrink-0">${i + 1}</span>
         <code class="flex-1 font-code text-xs break-all select-all">${escapeHtml(r)}</code>
         <button class="btn btn-ghost btn-xs btn-square opacity-60 group-hover:opacity-100" data-copy-idx="${i}" title="Copy">${Icons.copy}</button>
       </div>
@@ -405,7 +406,7 @@ export const PasswordGeneratorTool = {
   checkStrength(pw) {
     const el = this.container.querySelector('#pw-check-result');
     if (!pw) {
-      el.innerHTML = 'Đánh giá dựa trên độ dài và các nhóm ký tự xuất hiện; chỉ chạy cục bộ.';
+      el.innerHTML = L('Đánh giá dựa trên độ dài và các nhóm ký tự xuất hiện; chỉ chạy cục bộ.', 'Rated by length and character groups used; runs locally only.');
       return;
     }
     let pool = 0;
@@ -413,23 +414,23 @@ export const PasswordGeneratorTool = {
     if (/[a-z]/.test(pw)) { pool += 26; groups.push('a-z'); }
     if (/[A-Z]/.test(pw)) { pool += 26; groups.push('A-Z'); }
     if (/[0-9]/.test(pw)) { pool += 10; groups.push('0-9'); }
-    if (/[^a-zA-Z0-9]/.test(pw)) { pool += 33; groups.push('ký tự đặc biệt'); }
+    if (/[^a-zA-Z0-9]/.test(pw)) { pool += 33; groups.push(L('ký tự đặc biệt', 'symbols')); }
     const len = Array.from(pw).length;
     let bits = len * Math.log2(Math.max(pool, 1));
 
     const warnings = [];
-    if (/(.)\1{2,}/.test(pw)) { warnings.push('có ký tự lặp liên tiếp'); bits *= 0.8; }
-    if (/(0123|1234|2345|3456|4567|5678|6789|abcd|bcde|qwer|asdf|zxcv)/i.test(pw)) { warnings.push('có chuỗi tuần tự / bàn phím'); bits *= 0.75; }
-    if (/^(password|matkhau|admin|123456|qwerty|iloveyou|letmein)/i.test(pw)) { warnings.push('bắt đầu bằng mật khẩu phổ biến'); bits *= 0.4; }
-    if (len < 8) warnings.push('ngắn hơn 8 ký tự');
+    if (/(.)\1{2,}/.test(pw)) { warnings.push(L('có ký tự lặp liên tiếp', 'repeated characters')); bits *= 0.8; }
+    if (/(0123|1234|2345|3456|4567|5678|6789|abcd|bcde|qwer|asdf|zxcv)/i.test(pw)) { warnings.push(L('có chuỗi tuần tự / bàn phím', 'sequential / keyboard pattern')); bits *= 0.75; }
+    if (/^(password|matkhau|admin|123456|qwerty|iloveyou|letmein)/i.test(pw)) { warnings.push(L('bắt đầu bằng mật khẩu phổ biến', 'starts with a common password')); bits *= 0.4; }
+    if (len < 8) warnings.push(L('ngắn hơn 8 ký tự', 'shorter than 8 characters'));
 
     const st = strengthOf(bits);
     el.innerHTML = `
       <div class="flex flex-wrap items-center gap-2">
         <span class="badge badge-sm ${st.badge}">${st.label}</span>
         <span class="font-mono">~${bits.toFixed(0)} bit</span>
-        <span>· ${len} ký tự · ${escapeHtml(groups.join(', '))}</span>
-        <span>· bẻ: ${crackTime(bits)}</span>
+        <span>· ${len} ${L('ký tự', 'chars')} · ${escapeHtml(groups.join(', '))}</span>
+        <span>· ${L('bẻ', 'crack')}: ${crackTime(bits)}</span>
       </div>
       ${warnings.length ? `<div class="text-warning mt-1">⚠ ${escapeHtml(warnings.join('; '))}</div>` : ''}
     `;
